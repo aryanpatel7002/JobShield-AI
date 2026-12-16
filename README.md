@@ -1,6 +1,10 @@
 # JobShield AI
 **Scan Before You Apply.**
 
+**[Launch the live JobShield AI demo ↗](https://jobshield-ai-aryan.streamlit.app/)**
+
+Try a sample offer on **Scan Job**. The public demo processes uploads on Streamlit Community Cloud with persistent history disabled. Use synthetic examples and keep personal documents private.
+
 JobShield AI helps students and first-time applicants review job postings and PDF offer letters. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
 
 **[Try the examples](#quick-demo) · [Evaluation](#results-from-the-supplied-training-run) · [Project report](docs/PROJECT_REPORT.md) · [Viva questions](docs/VIVA_QUESTIONS.md) · [Cross-questions](docs/CROSS_QUESTIONS.md)**
