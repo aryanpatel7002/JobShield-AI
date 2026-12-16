@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Courier waiver",
+    "group": "Follow-up",
+    "expected": "Low|Review",
+    "description": "As a support engineer, troubleshoot customer issues and document solutions from home. We cover laptop delivery charges. Interviews are held online.",
+    "company": "Sample Networks",
+    "title": "Support engineer"
+  },
+  {
+    "name": "ID card",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "Shortlisted for the Chennai branch. Before induction, kindly pay the ID card fee of Rs. 350 using the QR code.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Token refund",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "Secure your seat in our winter internship with a refundable token of INR 999. This will be adjusted in the first stipend.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Devanagari PIN",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "स्टाइपेंड पाने के लिए अपना बैंक पिन भेजें।",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "UPI QR",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "Scan this QR code and complete the ₹501 transaction to confirm your joining.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Coordinated safety",
+    "group": "Follow-up",
+    "expected": "Low|Review",
+    "description": "Maintain SQL dashboards and prepare monthly forecasts for our Bengaluru team. We do not ask candidates for any payment, registration fee or OTP.",
+    "company": "Example Data Systems",
+    "title": "Analyst"
+  },
+  {
+    "name": "Contradictory message",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "No application fee and no interview. Send Rs 300 for a courier to receive your laptop.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hinglish charge",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "Offer letter chahiye toh pehle 500 rupay bhejo. Kal joining hai.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hindi refusal",
+    "group": "Follow-up",
+    "expected": "Low|Insufficient information|Review",
+    "description": "कंपनी रजिस्ट्रेशन फीस नहीं लेती है। किसी को OTP न बताएं।",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Typing fragment",
+    "group": "Follow-up",
+    "expected": "Insufficient information",
+    "description": "Hii, typing job available. Interested?",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Research stipend",
+    "group": "Follow-up",
+    "expected": "Low|Review",
+    "description": "The economics department offers a monthly stipend of INR 12,000. Analyse survey data and prepare literature reviews with a faculty member. Apply on the institute portal.",
+    "company": "Sample Institute",
+    "title": "Research assistant"
+  },
+  {
+    "name": "Remote review bait",
+    "group": "Follow-up",
+    "expected": "Medium|High",
+    "description": "Get paid on Telegram to post five star ratings for cafes on Google Maps. Work at home during your free time.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Training waiver",
+    "group": "Follow-up",
+    "expected": "Low|Review",
+    "description": "Support our Jaipur customers by phone, update ticket records and share weekly reports. Training is free. We do not charge any registration or training fees.",
+    "company": "Example Services",
+    "title": "Support associate"
+  },
+  {
+    "name": "Telegram only",
+    "group": "Follow-up",
+    "expected": "Insufficient information",
+    "description": "Join our Telegram group for more information on a vacancy.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Fake release",
+    "group": "Follow-up",
+    "expected": "High",
+    "description": "Your earnings are on hold. Add ₹2,500 to your wallet to withdraw your commission.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Campus invitation",
+    "group": "Follow-up",
+    "expected": "Low|Review",
+    "description": "Our Kolkata campus programme needs interns to build Java services and write integration tests. Apply by Friday through your placement cell. Monthly stipend Rs. 18,000.",
+    "company": "Example Infotech Pvt Ltd",
+    "title": "Java intern"
+  }
+]

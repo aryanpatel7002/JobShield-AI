@@ -1,0 +1,14 @@
+.stMainBlockContainer{max-width:1120px;padding:3rem 2rem}
+h1,h2,h3{letter-spacing:-.035em}
+[data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"]{background:#111827;border-radius:18px;padding:1.05rem;border:1px solid #283348;box-shadow:0 5px 16px #0002}
+.brand{font-size:.82rem;letter-spacing:.13em;font-weight:800;color:#22D3EE;margin-bottom:.7rem}
+.banner{position:relative;overflow:hidden;padding:clamp(24px,5vw,52px);border-radius:22px;
+background:radial-gradient(circle at 85% 48%,#20295d,#111827 47%);border:1px solid #303755;margin:8px 0 10px}
+.banner svg{position:absolute;width:31%;right:3%;top:50%;transform:translateY(-50%)}
+.banner h1{color:#F8FAFC;font-size:clamp(2rem,4vw,3.6rem);line-height:1.09;max-width:67%;padding:0 0 18px}
+.banner p{color:#cbd5e1;max-width:62%;font-size:1.06rem;margin:0}
+.banner .brand{margin-bottom:22px}
+button{transition:box-shadow .18s ease}
+button:hover{box-shadow:0 0 0 2px #6366f14a}
+mark{background:#fbbf24;color:#111827;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+@media(max-width:620px){.banner svg{display:none}.banner h1,.banner p{max-width:100%}.stMainBlockContainer{padding:3rem 1rem}}

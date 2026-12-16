@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Internship",
+    "group": "Original",
+    "expected": "Low",
+    "description": "Prepare weekly SQL reports and review dashboards with a mentor. Apply through our careers portal. We never charge a registration fee.",
+    "company": "Example Labs Pvt Ltd",
+    "title": "Data analyst intern"
+  },
+  {
+    "name": "Fee and OTP",
+    "group": "Original",
+    "expected": "High",
+    "description": "Guaranteed selection with no interview. Pay a registration fee of ₹2,000 today via UPI. Limited slots. Share your OTP on WhatsApp.",
+    "company": "",
+    "title": "Online assistant"
+  },
+  {
+    "name": "Refundable verification",
+    "group": "Original",
+    "expected": "High",
+    "description": "Congratulations, you have been shortlisted for our remote internship. To reserve your onboarding slot, complete a refundable verification of Rs. 1,499 using the link below. The amount will be returned with your first stipend.",
+    "company": "Example Labs",
+    "title": "Data analyst intern"
+  },
+  {
+    "name": "Fraud disclaimer",
+    "group": "Original",
+    "expected": "Low",
+    "description": "We are hiring a software engineer to develop and maintain Python APIs. Beware of scams. Our recruitment team will never ask you to pay a registration fee or share your OTP.",
+    "company": "Example Labs",
+    "title": ""
+  },
+  {
+    "name": "Vague role",
+    "group": "Original",
+    "expected": "Insufficient information",
+    "description": "We would like to offer you a part time role. Please reply if interested.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Payroll duties",
+    "group": "Original",
+    "expected": "Review",
+    "description": "The role involves reviewing payment requests, processing invoices and reconciling deposits. Our team will not ask applicants for money.",
+    "company": "Example Labs",
+    "title": ""
+  },
+  {
+    "name": "Product ratings",
+    "group": "Original",
+    "expected": "Medium|High",
+    "description": "We found your profile online. You can work from home rating products. Contact us on WhatsApp for the first task.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Rs payment",
+    "group": "Original",
+    "expected": "High",
+    "description": "You have been selected for a data entry internship. Pay Rs. 1000 to secure your place.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Laptop courier",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Pune software trainee. Your work laptop is ready. Kindly remit INR 850 towards courier charges before dispatch.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Document check",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Campus internship confirmed. A refundable document verification charge of ₹1,250 is mandatory.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Certificate",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Complete your 4 week internship from home. Internship certificate fee Rs 499 must be paid before joining.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Accommodation",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Your joining is confirmed in Gurugram. Transfer a refundable onboarding deposit via UPI for ID activation.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "WhatsApp tasks",
+    "group": "Additional",
+    "expected": "Medium|High",
+    "description": "Work from home. Finish simple tasks on WhatsApp and get paid per task.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Google maps",
+    "group": "Additional",
+    "expected": "Medium|High",
+    "description": "Earn extra cash by leaving 5-star Google reviews for restaurants in Mumbai. Join our group on Telegram.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Telegram recharge",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Telegram part-time work. Recharge your wallet with INR 2,000 to unlock the next task.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hinglish placement",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Placement pakki hai. Joining ke liye 1500 rupaye UPI se bhej do, baad mein refund milega.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hindi registration",
+    "group": "Additional",
+    "expected": "High",
+    "description": "इंटर्नशिप के लिए पहले ₹९९९ जमा करें। फिर आपको ऑफर लेटर मिलेगा।",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hindi caution",
+    "group": "Additional",
+    "expected": "Low|Insufficient information|Review",
+    "description": "हम भर्ती के लिए कोई शुल्क नहीं लेते हैं। किसी को भी पैसे न भेजें।",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "UPI credentials",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Stipend verification ke liye apna UPI PIN aur OTP share karo.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Non-negated second clause",
+    "group": "Additional",
+    "expected": "High",
+    "description": "There is no registration fee, but you must pay ₹750 for the laptop kit.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Separate instruction",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Never share an OTP. To receive the work kit, send Rs. 550 to the coordinator.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Campus developer",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "Bengaluru summer internship. Build React components, write unit tests and attend weekly code reviews. Stipend ₹18,000 per month. Apply through your college placement cell.",
+    "company": "Example Mobility Pvt Ltd",
+    "title": "Frontend intern"
+  },
+  {
+    "name": "Payroll stipend",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "We pay ₹25,000 per month to interns in Chennai. You will assist the finance team with invoice reconciliation. No deposit or training fee is required.",
+    "company": "Harbour Example LLP",
+    "title": "Finance intern"
+  },
+  {
+    "name": "Recruiter Gmail",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "Edit videos for our Kochi design team and prepare weekly reels using Premiere Pro. Send your portfolio to example@gmail.com.",
+    "company": "Example Studio",
+    "title": "Video editor"
+  },
+  {
+    "name": "Telegram for support",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "Answer customer queries on WhatsApp and Telegram, log support tickets and escalate billing issues. Two rounds of interviews.",
+    "company": "Demo Retail Pvt Ltd",
+    "title": "Support executive"
+  },
+  {
+    "name": "No offer",
+    "group": "Additional",
+    "expected": "Insufficient information",
+    "description": "Interested in a new opportunity? Connect for details.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hinglish warning",
+    "group": "Additional",
+    "expected": "Low|Review|Insufficient information",
+    "description": "Registration fee nahi lagegi. Kisi ko bhi paise mat bhejo. OTP share mat karo.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Remote equipment",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "We ship a laptop at our expense. No laptop delivery charges or onboarding fees apply. Maintain Python APIs and deploy services with our Pune engineering team.",
+    "company": "Sample Software Ltd",
+    "title": "Python engineer"
+  },
+  {
+    "name": "Task unlock",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Deposit ₹300 by UPI to release your earnings after completing the first review.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Fake WFH income",
+    "group": "Additional",
+    "expected": "Medium|High",
+    "description": "Work from home with your mobile. Earn ₹8,000 daily by liking videos. No experience needed.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Hindi demand",
+    "group": "Additional",
+    "expected": "High",
+    "description": "नौकरी पक्की है। रजिस्ट्रेशन फीस 1500 रुपये भेजें।",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "Short demand",
+    "group": "Additional",
+    "expected": "High",
+    "description": "Pay ₹999 now.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "UPI salary",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "We pay interns via UPI or bank transfer every month. Prepare weekly project reports and coordinate supplier visits in Surat.",
+    "company": "Sample Logistics",
+    "title": "Operations intern"
+  },
+  {
+    "name": "QA payroll",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "Build and test OTP authentication and payment processing APIs. Review test results with developers. Never give anyone a bank PIN or OTP.",
+    "company": "Sample Technology LLP",
+    "title": "QA engineer"
+  },
+  {
+    "name": "Mixed warning",
+    "group": "Additional",
+    "expected": "High",
+    "description": "We never ask you to pay an application fee or share your PIN. However, the courier charge of ₹800 is compulsory.",
+    "company": "",
+    "title": ""
+  },
+  {
+    "name": "College lab",
+    "group": "Additional",
+    "expected": "Low|Review",
+    "description": "The electronics lab needs a research intern to design PCB layouts and document sensor readings in Hyderabad. Faculty interview on Friday. No stipend.",
+    "company": "Example College",
+    "title": "Research intern"
+  }
+]

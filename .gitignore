@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+database/*.db*
+data/raw/*
+data/processed/*
+!**/.gitkeep
+.env
+.streamlit/secrets.toml
+kaggle.json
