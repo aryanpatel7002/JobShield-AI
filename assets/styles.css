@@ -9,6 +9,8 @@ background:radial-gradient(circle at 85% 48%,#20295d,#111827 47%);border:1px sol
 .banner p{color:#cbd5e1;max-width:62%;font-size:1.06rem;margin:0}
 .banner .brand{margin-bottom:22px}
 button{transition:box-shadow .18s ease}
+.st-key-shield_home,.st-key-shield_result{background:linear-gradient(110deg,#212953,#111827);border:1px solid #394576;border-radius:18px;padding:10px 16px}
+[class*="st-key-ask_"] button{border-radius:22px;border-color:#436980;background:#112639;color:#93f4ff}
 button:hover{box-shadow:0 0 0 2px #6366f14a}
 mark{background:#fbbf24;color:#111827;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
 @media(max-width:620px){.banner svg{display:none}.banner h1,.banner p{max-width:100%}.stMainBlockContainer{padding:3rem 1rem}}

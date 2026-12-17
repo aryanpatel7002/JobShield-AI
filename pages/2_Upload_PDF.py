@@ -6,6 +6,7 @@ import streamlit as st
 from src.config import MAX_UPLOAD_MB
 from src.documents import FORMATS, read_upload
 from src.ui import scanner, setup
+from src.chat_ui import forget_chat
 
 setup("Upload Offer Letter")
 st.write("Choose a photo, PDF or Word document. Review the text before scanning.")
@@ -15,7 +16,8 @@ file = st.file_uploader("Offer letter", type=FORMATS)
 if not file:
     st.session_state.pop("letter_preview", None)
     if st.session_state.get("result", ((None,),))[0][0] != "Text":
-        st.session_state.pop("result", None)
+        if st.session_state.pop("result", None):
+            forget_chat()
 else:
     data = file.getvalue()
     source = Path(file.name).suffix[1:].upper()
@@ -24,6 +26,7 @@ else:
     if st.session_state.get("letter_preview", (None,))[0] != key:
         st.session_state.pop("letter_preview", None)
         st.session_state.pop("result", None)
+        forget_chat()
         try:
             with st.spinner("Reading the document… Photos and scans may take a moment."):
                 text, notice = read_upload(file.name, data)

@@ -1,9 +1,11 @@
 import streamlit as st
 
 from src.ui import SAMPLES, setup, scanner
+from src.chat_ui import forget_chat
 
 
 def reset(sample=None):
+    forget_chat()
     for key in ["title","company","description","salary","email","location","experience","employment","result"]:
         st.session_state.pop(key, None)
     if sample:

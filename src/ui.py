@@ -7,6 +7,7 @@ import streamlit as st
 import plotly.graph_objects as go
 
 from src import database
+from src.chat_ui import launcher, forget_chat
 from src.guidance import INSUFFICIENT, REVIEW
 from src.config import ROOT, CSV, DISCLAIMER, MEDIUM, HIGH
 from src.predict import load_model, predict
@@ -33,6 +34,8 @@ def setup(title):
     css = (ROOT / "assets/styles.css").read_text(encoding="utf-8-sig")
     st.html(f"<style>{css}</style>")
     st.sidebar.markdown("**JobShield AI**  \nScan Before You Apply.")
+    with st.sidebar:
+        launcher("nav")
     groups = {
         "Main": [("app.py", "Home", "home"),
                  ("pages/1_Scan_Job.py", "Scan Job", "search"),
@@ -77,6 +80,7 @@ def gauge(result):
 def show_result(result, fields):
     st.divider()
     st.header(result["headline"])
+    launcher("result")
     if result["level"] == "Low":
         st.info("The employer is unverified. Confirm the vacancy independently before proceeding.")
     if result["level"] == INSUFFICIENT:
@@ -146,6 +150,9 @@ def scanner(source, initial="", key="description"):
                 fields[name] = cols[i%2].text_input(label, key=name, max_chars=180)
     record = LOCAL and st.checkbox("Save summary locally", help="Only score, time, source, warning names and model result are stored.")
     signature = (source, text, fields)
+    if "result" in st.session_state and st.session_state.result[0] != signature:
+        st.session_state.pop("result")
+        forget_chat()
     if st.button("Analyze Job", type="primary", icon=":material/search:"):
         try:
             with st.spinner("Checking the text…"):
@@ -153,6 +160,7 @@ def scanner(source, initial="", key="description"):
                 if record:
                     database.save(source, result)
                     st.success("Summary saved on this device.")
+                forget_chat()
                 st.session_state["result"] = (signature, result)
         except ValueError as error:
             st.error(str(error))
