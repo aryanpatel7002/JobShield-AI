@@ -4,7 +4,7 @@ from src.ui import setup
 
 setup("How It Works")
 st.subheader("1 · Give the scanner enough context")
-st.write("Include the employer, title, duties and recruitment message. Remove private details. Review extracted PDF text for missing pages or unusual formatting.")
+st.write("Include the employer, title, duties and recruitment message. Remove private details. Review the extracted text for missing sections and errors in names, dates or amounts.")
 st.subheader("2 · Read the evidence")
 st.write("The classifier compares wording with historical job postings. Separate rules look for language such as payment requests, account credentials or paid ratings. English is best supported. Selected Hindi and Hinglish phrases are covered.")
 with st.expander("How are points assigned?"):

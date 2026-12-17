@@ -33,7 +33,7 @@ TF-IDF common words ka importance kam karta hai. Logistic regression weighted su
 | src/ui.py | setup applies the theme. scanner collects values. show_result draws the gauge and findings. filtered applies date and risk filters. | Common UI yahan hai. Button click par analysis hota hai, har refresh par save nahi hota. |
 | pages/1_Scan_Job.py | reset clears fields or loads an example. | Sample load aur form clear yahan hote hain. |
 | pages/2_Upload_PDF.py | Reads the upload in memory and opens an editable preview. | PDF ka text pehle check aur edit kar sakte hain. |
-| src/pdf_parser.py | extract checks file size, signature, encryption and pages before returning selectable text. | Scanned photo mein text na mile toh OCR ka message aata hai. |
+| src/pdf_parser.py | Reads PDF text and uses local OCR for photos and scanned PDF pages. | Photo ya scan ka text OCR se milta hai. Amount aur date check karein. |
 | src/report_generator.py | report wraps escaped text and draws a PDF with embedded Unicode fonts. | Report memory mein banti hai. Sensitive matches copy nahi hote. |
 | src/database.py | connect creates the table. save inserts one summary. history selects by UTC dates and level. delete removes one ID. clear removes all records. | SQL placeholders values ko query se alag rakhte hain. Clear karne se pehle UI confirmation leta hai. |
 | pages/3_Analytics.py | Aggregates saved summaries for Plotly charts. | Charts sirf saved scans se bante hain. |
@@ -58,3 +58,9 @@ TF-IDF common words ka importance kam karta hai. Logistic regression weighted su
 - **pages/7_How_It_Works.py** explains five possible outcomes. Review ka matlab hai ki model ko concern mila, par kisi major rule ne confirm nahi kiya.
 - **tests/test_indian_offers.py** exercises 52 synthetic recruitment messages and checks PDF behavior. Yeh test examples training mein use nahi hote.
 - Analytics excludes missing scores from averages. Unscored cases ko zero maan kar average kam nahi kiya jaata.
+
+## Document uploads
+
+- **src/documents.py** routes each validated format. DOCX text comes from XML and legacy DOC uses Antiword. File ka type aur size check hota hai.
+- **src/setup_ocr.py** installs verified language packs locally. Setup ek baar chalana hai.
+- **tests/test_uploads.py** checks photos, scans, Word, size limits and edits. Tests mein sirf synthetic files use hoti hain.

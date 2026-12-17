@@ -1,23 +1,121 @@
+"""In-memory extraction for PDFs and photos. OCR uses local Tesseract data."""
+from io import BytesIO
+import os
+from pathlib import Path
+from threading import Lock
+
 import pymupdf
+from PIL import Image, ImageOps
+
+from src.config import ROOT, MAX_UPLOAD_MB
+
+# Serialize native rendering / OCR to limit peak memory on Community Cloud.
+_render_lock = Lock()
 
 
-def extract(data):
-    if len(data) > 5 * 1024**2:
-        raise ValueError("Choose a PDF of 5 MB or less.")
+def check_size(data):
+    if not data:
+        raise ValueError("This file is empty. Choose another copy.")
+    if len(data) > MAX_UPLOAD_MB * 1024**2:
+        raise ValueError(f"Choose a file of {MAX_UPLOAD_MB} MB or less.")
+
+
+def checked(text):
+    text = text.replace("\x00", "").strip()
+    if not any(c.isalpha() for c in text):
+        raise ValueError("No readable text found. Try a sharper, upright image or paste the text on Scan Job.")
+    if len(text) > 50000:
+        raise ValueError("Paste the relevant sections on Scan Job (50,000 character limit).")
+    return text
+
+
+def tessdata():
+    folders = [Path(os.environ.get("TESSDATA_PREFIX") or ROOT / "tessdata"), ROOT / "tessdata",
+               Path(r"C:\Program Files\Tesseract-OCR\tessdata"),
+               *Path("/usr/share/tesseract-ocr").glob("*/tessdata"),
+               Path("/usr/share/tessdata")]
+    return next((p for p in folders if (p / "eng.traineddata").is_file()), None)
+
+
+def _ocr(pix):
+    path = tessdata()
+    if not path:
+        raise ValueError("OCR language data is missing. See the README for setup or paste text on Scan Job.")
+    lang = "eng+hin" if (path / "hin.traineddata").exists() else "eng"
+    try:
+        searchable = pix.pdfocr_tobytes(language=lang, tessdata=str(path))
+        with pymupdf.open(stream=searchable, filetype="pdf") as doc:
+            return doc[0].get_text(sort=True)
+    except Exception as exc:
+        raise ValueError("OCR could not read this page. Try a clearer photo or paste the text on Scan Job.") from exc
+
+
+def image_text(data, ext):
+    check_size(data)
+    try:
+        with _render_lock, Image.open(BytesIO(data)) as image:
+            if image.format != ("PNG" if ext == "png" else "JPEG"):
+                raise ValueError("The image contents do not match the filename. Export a fresh JPG or PNG.")
+            if image.width * image.height > 32_000_000 or max(image.size) > 12000:
+                raise ValueError("Reduce the image to 32 megapixels or less and at most 12,000 pixels per side.")
+            image.thumbnail((2500, 2500))
+            oriented = ImageOps.exif_transpose(image)
+            if "A" in oriented.getbands() or "transparency" in oriented.info:
+                rgba = oriented.convert("RGBA")
+                oriented = Image.new("RGB", rgba.size, "white")
+                oriented.paste(rgba, mask=rgba.getchannel("A"))
+            gray = ImageOps.autocontrast(oriented.convert("L"))
+            scale = min(2, 2200 / max(gray.size))
+            if scale > 1:
+                gray = gray.resize(tuple(round(v*scale) for v in gray.size), Image.Resampling.LANCZOS)
+            rgb = gray.convert("RGB")
+            pix = pymupdf.Pixmap(pymupdf.csRGB, rgb.width, rgb.height, rgb.tobytes(), False)
+            pix.set_dpi(220, 220)
+            return checked(_ocr(pix))
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("Cannot decode this image. Try exporting a JPG or PNG again.") from exc
+
+
+def read_pdf(data):
+    check_size(data)
     if b"%PDF-" not in data[:1024]:
         raise ValueError("Upload a valid PDF file.")
+    pages, scanned, missing = [], [], []
     try:
-        with pymupdf.open(stream=data, filetype="pdf") as doc:
+        with _render_lock, pymupdf.open(stream=data, filetype="pdf") as doc:
             if doc.needs_pass or doc.metadata.get("encryption"):
                 raise ValueError("Use an unencrypted copy.")
             if not 1 <= len(doc) <= 15:
                 raise ValueError("Use a document with 1 to 15 pages.")
-            # Text extraction only. Never follow links or run actions.
-            text = "\n".join(page.get_text(sort=True) for page in doc)
-    except (RuntimeError, pymupdf.FileDataError) as exc:
+            for page in doc:
+                text = page.get_text(sort=True)
+                # Some scanned pages have only a selectable page number or footer.
+                if len(text.strip()) < 80 and (page.get_images() or not text.strip()):
+                    zoom = min(2.5, 2300 / max(1, page.rect.width, page.rect.height))
+                    pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csRGB)
+                    if pix.width and pix.height and not pix.is_unicolor:
+                        candidate = _ocr(pix)
+                        if len(candidate.strip()) > len(text.strip()):
+                            text = candidate
+                            scanned.append(str(page.number + 1))
+                if not any(c.isalpha() for c in text):
+                    missing.append(str(page.number + 1))
+                pages.append(text)
+                if sum(map(len, pages)) > 50000:
+                    raise ValueError("This PDF exceeds 50,000 characters. Paste a shorter section on Scan Job.")
+    except ValueError:
+        raise
+    except Exception as exc:
         raise ValueError("Cannot read this PDF. Try exporting a new copy.") from exc
-    if not text.strip():
-        raise ValueError("No selectable text. Image-only scans need OCR first.")
-    if len(text) > 50000:
-        raise ValueError("Paste the relevant sections on Scan Job (50,000 character limit).")
-    return text
+    notes = []
+    if scanned:
+        notes.append("OCR used on pages " + ", ".join(scanned) + ".")
+    if missing:
+        notes.append("No text found on pages " + ", ".join(missing) + ". Check for missing details.")
+    return checked("\n".join(pages)), " ".join(notes)
+
+
+def extract(data):
+    return read_pdf(data)[0]

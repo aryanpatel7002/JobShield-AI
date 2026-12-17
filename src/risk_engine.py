@@ -92,7 +92,12 @@ def indicators(text, company=""):
     text = clean(text).replace("’", "'")
     findings = []
     rules = dict(RULES)
-    if clean(company) in ("", "na", "n/a", "unknown", "confidential", "-") and not re.search(EMPLOYER, text):
+    # A repeated organization name after an offer clause also identifies an employer.
+    # The name is a text clue only. It does not authenticate the organization.
+    named = re.search(r"\b(?:internship|position|role|offer)\b[^.!?;]{0,85}?\b(?:at|with|from) "
+                      r"([a-z][\w&.-]+ [a-z][\w&-]+)\b", text)
+    repeated_name = named and text.count(named.group(1)) >= 2
+    if not repeated_name and clean(company) in ("", "na", "n/a", "unknown", "confidential", "-") and not re.search(EMPLOYER, text):
         rules["employer"] = MISSING
     for key, (name, pattern, why, action) in rules.items():
         if key == "tasks" and not re.search(r"whatsapp|telegram|earn|income|extra cash|work from home|paid|commission|per task|₹|rupees|कमाए|कमाई", text):

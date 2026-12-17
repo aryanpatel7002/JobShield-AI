@@ -9,7 +9,7 @@ textColor = "#F8FAFC"
 gatherUsageStats = false
 
 [server]
-maxUploadSize = 5
+maxUploadSize = 20
 
 [client]
 showSidebarNavigation = false

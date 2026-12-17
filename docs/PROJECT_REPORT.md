@@ -2,7 +2,7 @@
 
 ## Abstract
 
-JobShield AI screens recruitment messages using supervised text classification and explicitly weighted language rules. The system processes selectable PDF text, explains both outputs and supports optional local analysis. A linear support vector machine detected 106 of 146 fraud-labeled postings in a grouped test split.
+JobShield AI screens recruitment messages using supervised text classification and explicitly weighted language rules. The system processes images, Word documents and text or scanned PDFs, explains both outputs and supports optional local analysis. A linear support vector machine detected 106 of 146 fraud-labeled postings in a grouped test split.
 
 ## Introduction and objectives
 
@@ -16,7 +16,7 @@ The preparation stage validates fields and labels. After removing empty descript
 
 ## Architecture and implementation
 
-The Streamlit interface sends text from a form or PyMuPDF to a shared prediction function. A sparse TF-IDF pipeline and contextual regex rules run separately. Each rule supplies evidence, severity, rationale and action. ReportLab produces a downloadable summary. Optional parameterized SQLite operations feed Plotly charts without storing original documents. The README contains the system diagram and reproduction commands.
+The Streamlit interface sends text from the form, Word extraction, PDF extraction or Tesseract OCR to a shared prediction function. A sparse TF-IDF pipeline and contextual regex rules run separately. Each rule supplies evidence, severity, rationale and action. ReportLab produces a downloadable summary. Optional parameterized SQLite operations feed Plotly charts without storing original documents. The README contains the system diagram and reproduction commands.
 
 ## Algorithms
 

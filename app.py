@@ -32,7 +32,7 @@ if load_model():
 st.subheader("How it works")
 for col, title, detail in zip(st.columns(3),
         ["01   Add an offer", "02   Inspect signals", "03   Verify details"],
-        ["Paste a job description or review the text of a PDF.",
+        ["Paste a posting or upload a photo, PDF or Word file.",
          "Read the warnings or see which details are missing.",
          "Use the action list to check claims with the employer."]):
     with col.container(border=True):

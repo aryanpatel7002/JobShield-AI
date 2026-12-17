@@ -15,3 +15,5 @@ DISCLAIMER = ("JobShield AI provides an automated risk assessment based on submi
               "It cannot guarantee that a job offer is genuine or fraudulent. Always "
               "verify recruitment offers through official company channels.")
 
+
+MAX_UPLOAD_MB = 20

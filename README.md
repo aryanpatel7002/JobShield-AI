@@ -1,17 +1,17 @@
 # JobShield AI
 **Scan Before You Apply.**
 
-**[Launch the live JobShield AI demo ↗](https://jobshield-ai-aryan.streamlit.app/)**
+**[Launch the live JobShield AI demo ↗](https://jobshieldd-ai.streamlit.app/)**
 
 Try a sample offer on **Scan Job**. The public demo processes uploads on Streamlit Community Cloud with persistent history disabled. Use synthetic examples and keep personal documents private.
 
-JobShield AI helps students and first-time applicants review job postings and PDF offer letters. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
+JobShield AI helps students and first-time applicants review job postings and offer letters in photos, PDFs and Word documents. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
 
 **[Try the examples](#quick-demo) · [Evaluation](#results-from-the-supplied-training-run) · [Project report](docs/PROJECT_REPORT.md) · [Viva questions](docs/VIVA_QUESTIONS.md) · [Cross-questions](docs/CROSS_QUESTIONS.md)**
 
 | Historical classifier evaluation | Application checks |
 | --- | --- |
-| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 104 tests with the dataset present |
+| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 117 tests with the dataset and OCR data present |
 
 The classifier missed 40 of 146 fraud-labeled postings. A low score cannot establish that an employer is genuine.
 
@@ -30,7 +30,7 @@ Explore the [executed notebook](notebooks/exploratory_analysis.ipynb), [English 
 ## What you can do
 
 - Analyze a pasted job or internship with optional title, company, recruiter email, salary, location, experience and employment type.
-- Review selectable text from an unencrypted PDF of up to 5 MB and 15 pages. Edit extraction errors before scanning.
+- Upload a JPG, JPEG, PNG, PDF, DOCX or DOC up to 20 MB. Review and edit the extracted text before scanning.
 - Compare the classifier decision, signed word contributions, matched warnings and a combined 0–100 point gauge. Export a PDF summary.
 - Choose a synthetic example from Scan Job. Use the Indian challenge set for rule regression tests only.
 - Opt in to local summaries, explore filtered Plotly trends, export CSV and delete individual or all records.
@@ -44,12 +44,24 @@ Clone this repository or extract the ZIP. Open PowerShell in the directory conta
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m src.setup_ocr
 python -m pytest -q
 $env:JOBSHIELD_LOCAL = "1"
 python -m streamlit run app.py --server.address localhost
 ```
 
 Open the local URL printed by Streamlit. Stop with Ctrl+C. After installation, double-click **run_app.bat** for the same private launch. If PowerShell blocks activation, substitute **.\.venv\Scripts\python.exe** for **python** in each subsequent command. For a session without persistent history, omit the environment flag in a fresh shell and run **python -m streamlit run app.py**.
+
+## Uploading an offer
+
+Choose **Upload Offer Letter**, select one file, correct any extraction errors and click **Analyze Job**. Title and employer fields are optional. The scanner evaluates the editable text. It cannot authenticate a logo, signature or stamp.
+
+- **Photos** support JPG, JPEG and PNG. Use an upright, clear image up to 32 megapixels and 12,000 pixels per side.
+- **PDFs** support up to 15 unlocked pages. The scanner uses selectable text when possible and tries OCR on image pages with little text. Check mixed pages for omitted content.
+- **Word** supports DOCX paragraphs, tables, headers and footers and older binary DOC files. Embedded pictures are not read in Word. Export image-based Word files to PDF first.
+- Each file is limited to 20 MB and 50,000 extracted characters. Large, complex or encrypted files can be rejected. Private documents are best processed on a local machine.
+
+The optional local OCR setup downloads and verifies English and Hindi [Tesseract fast language data](https://github.com/tesseract-ocr/tessdata_fast). The classifier is English-first. Legacy DOC support needs Antiword on PATH. If unavailable, save as DOCX. Community Cloud installs the language data and Antiword via packages.txt. No document is sent to an external OCR service. A legacy DOC uses a temporary file during conversion, removed when processing ends.
 
 ## Dataset and reproducible training
 
@@ -74,7 +86,7 @@ flowchart TD
     D --> E[Choose validation F1 and threshold]
     E --> F[Evaluate once on held-out test]
     F --> G[Pipeline and metrics]
-    H[Form or PyMuPDF text] --> I[Normalize text]
+    H[Form, image, PDF or Word text] --> I[Normalize text]
     I --> J[Contextual rules]
     I --> K[Classifier and term contributions]
     G --> K
@@ -110,7 +122,7 @@ flowchart TD
 
 ## Applicant guidance
 
-The sidebar groups pages into Main, My activity and Information. Choose **Scan Job** to load a sample message or **Upload Offer Letter** for a text PDF. The result starts with a plain-language verdict and a checklist tailored to the offer. The report includes the same next steps.
+The sidebar groups pages into Main, My activity and Information. Choose **Scan Job** to load a sample message or **Upload Offer Letter** for images, PDFs or Word files. The result starts with a plain-language verdict and a checklist tailored to the offer. The report includes the same next steps.
 
 - **Insufficient information** appears without points if specific duties are unclear or both role and employer are missing, unless a substantial warning takes priority. Recognition uses English duty terms and a minimum of eight words for duties. Explicit demands can be much shorter.
 - **Review** appears without points if only the model raises concern and there is no rule worth 30 or more. Check the duties independently. Routine payroll or stipend language can affect a classifier.
@@ -129,7 +141,7 @@ The classifier uses title, company profile, description, requirements and benefi
 
 JobShield AI provides an automated risk assessment based on submitted information. It cannot guarantee that a job offer is genuine or fraudulent. Always verify recruitment offers through official company channels.
 
-The app performs no registry, identity or domain verification. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. No OCR is included. Use trusted PDFs. Uploaded content is processed in memory on the app host. Avoid entering secrets. The local database contains UTC time, source, warning names, score, category and model details only. Local mode is for one trusted user. Anyone with access to that instance can view its history.
+The app performs no registry, identity or domain verification. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local database contains UTC time, source, warning names, score, category and model details only. Local mode is for one trusted user. Anyone with access to that instance can view its history.
 
 ## GitHub and Community Cloud
 
@@ -139,11 +151,11 @@ On [Streamlit Community Cloud](https://share.streamlit.io), connect GitHub, choo
 
 ## Future scope
 
-Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, OCR, FastAPI, Docker, verified company data integrations, drift monitoring and consent-based feedback for retraining.
+Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expanded OCR languages, FastAPI, Docker, verified company data integrations, drift monitoring and consent-based feedback for retraining.
 
 ## Verification record
 
-The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 104 tests with the local CSV present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. The packaged run passed 103 tests with the dataset schema test skipped.
+The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 117 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
 
 If a Windows Store installation cannot access the default pytest temp directory, use a new disposable folder for each run.
 

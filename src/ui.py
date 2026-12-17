@@ -127,13 +127,14 @@ def show_result(result, fields):
 
 def scanner(source, initial="", key="description"):
     fields = {}
-    if source == "Text":
-        a, b = st.columns(2)
-        fields["title"] = a.text_input("Job title", key="title", max_chars=160)
-        fields["company"] = b.text_input("Company name", key="company", max_chars=160)
+    prefix = "" if source == "Text" else key + "_"
+    a, b = st.columns(2)
+    fields["title"] = a.text_input("Job title", key=prefix+"title", max_chars=160, placeholder="Optional")
+    fields["company"] = b.text_input("Company name", key=prefix+"company", max_chars=160, placeholder="Optional")
     if key not in st.session_state:
         st.session_state[key] = initial
-    text = st.text_area("Job description (required)", height=210, key=key,
+    label = "Job description (required)" if source == "Text" else "Extracted text · review and edit"
+    text = st.text_area(label, height=210 if source == "Text" else 310, key=key,
                         max_chars=50000, placeholder="Paste a posting or recruitment message…")
     st.caption(f"{len(text):,} / 50,000 characters")
     if source == "Text":

@@ -1,0 +1,3 @@
+antiword
+tesseract-ocr-eng
+tesseract-ocr-hin

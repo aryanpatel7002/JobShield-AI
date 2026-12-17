@@ -16,7 +16,7 @@ DUTIES = (r"\b(?:maintain|plan|review|develop|test|assist|manage|prepare|build|s
           r"write|analy[sz]e|design|teach|coordinate|edit|answer|schedule|handle|implement|"
           r"create|monitor|research|deliver|reconcil|report|debug|collect|document|train|audit|"
           r"track|organize|conduct|perform|produce|troubleshoot|respond|resolv|sell|promot)\w*\b")
-ROLE = r"\b(?:intern|engineer|developer|designer|associate|analyst|assistant|executive|manager|trainee|accountant|specialist|teacher|consultant|editor|technician|representative|officer|coordinator)\b"
+ROLE = r"\b(?:intern(?:ship)?|engineer|developer|designer|associate|analyst|assistant|executive|manager|trainee|accountant|specialist|teacher|consultant|editor|technician|representative|officer|coordinator)\b"
 
 
 def guide(result, description, fields):
@@ -29,7 +29,12 @@ def guide(result, description, fields):
         missing.append("employer name")
     if not clean(fields.get("title")) and not re.search(ROLE, text):
         missing.append("job title")
-    if len(words) < 8 or not re.search(DUTIES, text):
+    # Boilerplate confidentiality and training terms do not describe actual duties.
+    duties_text = re.sub(r"\b(?:training|designed to|building (?:no|number)|building,|maintain (?:strict )?confidentiality|professional development|"
+                         r"development|training program|support your|support my|support (?:academic|personal)|"
+                         r"support (?:the )?intern|support (?:your|their) academic)\b", " ", text)
+    duties_text = re.sub(r"\bbuilding(?=\s*(?:,|\d|$))", " ", duties_text)
+    if len(words) < 8 or not re.search(DUTIES, duties_text):
         missing.append("specific responsibilities")
     if not (clean(fields.get("email")) or re.search(r"@|careers|placement cell|application portal", text)):
         missing.append("official application or recruiter contact")
@@ -51,6 +56,8 @@ def guide(result, description, fields):
     if missing:
         actions.append("Request the missing details — " + ", ".join(missing) + ".")
     actions.extend(f["action"] for f in flags if f["severity"] != "High" and f["key"] != "employer")
+    if re.search(r"\bunpaid\b|\b(?:will not receive|no) (?:a )?(?:salary|stipends?|compensation)\b", text):
+        actions.append("The letter describes an unpaid role. Confirm hours, learning goals and any costs in writing.")
     if "intern" in text + " " + clean(fields.get("title")):
         actions.append("Confirm the mentor, duration, stipend and certificate terms with your placement cell or official HR.")
     elif not clean(fields.get("salary")) and not re.search(r"salary|stipend|ctc|₹|\binr\b", text):
@@ -58,4 +65,3 @@ def guide(result, description, fields):
     actions.append("Find the role on the employer’s careers page. Confirm the offer through an independently sourced HR contact.")
     result.update(headline=HEADLINES[result["level"]], actions=actions, missing=missing)
     return result
-

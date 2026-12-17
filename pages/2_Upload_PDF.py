@@ -1,20 +1,37 @@
 import hashlib
+from pathlib import Path
 
 import streamlit as st
 
-from src.pdf_parser import extract
+from src.config import MAX_UPLOAD_MB
+from src.documents import FORMATS, read_upload
 from src.ui import scanner, setup
 
 setup("Upload Offer Letter")
-st.caption("Processed in memory on the app host. Upload only documents you are comfortable sharing with that host.")
-file = st.file_uploader("Text PDF · 5 MB maximum · up to 15 pages", type="pdf")
-if file:
+st.write("Choose a photo, PDF or Word document. Review the text before scanning.")
+st.caption(f"JPG, JPEG, PNG, PDF, DOC or DOCX · {MAX_UPLOAD_MB} MB per file · PDFs up to 15 pages")
+st.caption("Files are processed on the app host. Remove personal details before using the public demo.")
+file = st.file_uploader("Offer letter", type=FORMATS)
+if not file:
+    st.session_state.pop("letter_preview", None)
+    if st.session_state.get("result", ((None,),))[0][0] != "Text":
+        st.session_state.pop("result", None)
+else:
     data = file.getvalue()
-    try:
-        with st.spinner("Reading selectable text…"):
-            text = extract(data)
-    except ValueError as error:
-        st.error(str(error))
-        st.stop()
-    st.info("Review the extracted text below. Scanned or graphical sections may be missing.")
-    scanner("PDF", text, hashlib.sha256(data).hexdigest())
+    source = Path(file.name).suffix[1:].upper()
+    key = source + hashlib.sha256(data).hexdigest()
+    # Never share user uploads or OCR text through a global cache.
+    if st.session_state.get("letter_preview", (None,))[0] != key:
+        st.session_state.pop("letter_preview", None)
+        st.session_state.pop("result", None)
+        try:
+            with st.spinner("Reading the document… Photos and scans may take a moment."):
+                text, notice = read_upload(file.name, data)
+        except ValueError as error:
+            st.error(str(error))
+            st.stop()
+        st.session_state.letter_preview = (key, text, notice)
+    _, text, notice = st.session_state.letter_preview
+    if notice:
+        st.info(notice)
+    scanner(source, text, key)
