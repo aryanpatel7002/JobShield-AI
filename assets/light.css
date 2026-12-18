@@ -1,0 +1,50 @@
+/* Loaded only for the current visitor's light appearance. */
+.stApp, [data-testid="stHeader"] {background:#f5f8ff;color:#172643;color-scheme:light}
+[data-testid="stSidebar"], [data-testid="stDialog"] [role="dialog"],
+[data-testid="stMetric"], [data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stVerticalBlock"][style*="border:"] {
+  background:#fff;color:#172643;border-color:#d9e2f1;
+}
+.st-key-appearance{background:white;border-color:#ccd7ef;color:#25336c}
+.stApp :is(h1,h2,h3,h4,h5,h6,label,summary,th,td,[data-testid="stMetricValue"],[data-testid="stWidgetLabel"]),
+[data-testid="stDialog"] :is(label,p,[data-testid="stText"]){color:#172643}
+.stApp [data-testid="stCaptionContainer"],[data-testid="stDialog"] [data-testid="stCaptionContainer"] p,
+[data-testid="stSidebar"] a{color:#465779}
+.stApp [data-testid="stPageLink-NavLink"]:is(:hover,[aria-current="page"]){background:#e9eeff;color:#3730a3}
+.stApp a:not([data-testid="stPageLink-NavLink"]){color:#3448b7}
+.brand{color:#00677a}
+.banner{background:radial-gradient(circle at 85% 48%,#d2e7ff,#fff 52%);border-color:#ccdafa}
+.banner h1{color:#12224b}
+.banner p{color:#435472}
+.banner svg g{stroke:#4f65cb}
+.st-key-shield_home,.st-key-shield_result{background:linear-gradient(110deg,#e0eaff,#f3faff);border-color:#cad9fb}
+:is(.stApp,[data-testid="stDialog"]) button:not([kind="primary"]):not([kind="primaryFormSubmit"]){
+  color:#22355e;background:#fff;border-color:#c4d0e3
+}
+:is(.stApp,[data-testid="stDialog"]) button:hover:not([kind="primary"]){background:#e7edff}
+.stApp button[kind="primary"]{background:#4f46d7;color:white;border-color:#4f46d7}
+.stApp [class*="st-key-ask_"] button{background:#e5faff;color:#025670;border-color:#79c4dc}
+.stApp :is([data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],[data-baseweb="select"]>div,
+[data-testid="stFileUploaderDropzone"],[data-testid="stExpander"] details,summary),
+[data-testid="stDialog"] :is([data-testid="stChatMessage"],[data-testid="stChatInput"],[data-baseweb="textarea"],summary){
+  background:#fff;color:#172643;border-color:#c2cee4
+}
+.stApp :is(input,textarea,[data-baseweb="select"] span),[data-testid="stDialog"] textarea{
+  color:#172643;-webkit-text-fill-color:#172643;caret-color:#172643;background:transparent
+}
+:is(.stApp,[data-testid="stDialog"]) ::placeholder{color:#607192;-webkit-text-fill-color:#607192;opacity:1}
+.stApp [data-testid="stAlertContainer"]{color:#192847}
+.stApp [data-testid="stAlertContainer"] p{color:#192847}
+.stApp [data-testid="stTable"] :is(th,td){background:#fff;border-color:#d8e1f1}
+.stApp .js-plotly-plot :is(.xtick,.ytick,.g-gtitle,.g-xtitle,.g-ytitle,.legend,.colorbar) text{fill:#172643!important}
+
+.stApp [data-testid="stPageLink-NavLink"] :is(span,p),
+.stApp [data-testid="stFileUploaderDropzone"] :is(div,span,small),
+.stApp [data-testid="stSelectbox"] svg,
+.stApp [data-testid="stExpander"] summary span,
+.stApp [data-testid="stFileUploaderFile"] *{color:#263b61}
+.stApp [data-testid="stSelectbox"] svg{fill:currentColor}
+:is(.stApp,[data-testid="stDialog"]) [data-testid="stCaptionContainer"]{opacity:1}
+[data-testid="stDialog"] [data-testid="stChatInput"] :is(div,[data-baseweb="base-input"]){background:#f3f6fc}
+.stApp [data-testid="stFileUploaderDropzone"]{border:1px dashed #8698bc}
+.stApp [data-testid="stMetric"] *{color:#172643}

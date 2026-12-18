@@ -29,10 +29,20 @@ SAMPLES = {
 }
 
 
+def remember_appearance():
+    # Widget keys belong to a page. Keep the preference across page changes.
+    st.session_state.light_mode = st.session_state.appearance
+
+
 def setup(title):
     st.set_page_config(page_title=f"{title} | JobShield AI", page_icon="🛡️", layout="wide")
     css = (ROOT / "assets/styles.css").read_text(encoding="utf-8-sig")
+    light = st.session_state.get("light_mode", False)
+    if light:
+        css += (ROOT / "assets/light.css").read_text(encoding="utf-8-sig")
     st.html(f"<style>{css}</style>")
+    st.toggle(":material/light_mode: Light mode", value=light,
+              key="appearance", on_change=remember_appearance)
     st.sidebar.markdown("**JobShield AI**  \nScan Before You Apply.")
     with st.sidebar:
         launcher("nav")
@@ -65,13 +75,14 @@ def setup(title):
 
 
 def gauge(result):
+    light = st.session_state.get("light_mode", False)
     color = COLORS[result["level"]]
     score = result["score"]
     fig = go.Figure(go.Pie(values=[score, 100-score], hole=.84, sort=False,
-                            marker_colors=[color, "#273249"], textinfo="none",
+                            marker_colors=[color, "#dce4f2" if light else "#273249"], textinfo="none",
                             hoverinfo="skip", showlegend=False))
     fig.add_annotation(text=f"<b>{score}</b><br> / 100", showarrow=False,
-                       font=dict(size=24, color="#F8FAFC"), x=.5, y=.5)
+                       font=dict(size=24, color="#142341" if light else "#F8FAFC"), x=.5, y=.5)
     fig.update_layout(height=195, margin=dict(l=5,r=5,t=5,b=5))
     st.plotly_chart(fig, config={"displayModeBar": False})
     st.html(f'<div style="text-align:center"><strong style="border:1px solid {color};padding:6px 16px;border-radius:18px">{result["level"]} Risk</strong></div>')

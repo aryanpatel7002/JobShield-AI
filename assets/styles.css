@@ -1,4 +1,14 @@
 .stMainBlockContainer{max-width:1120px;padding:3rem 2rem}
+.st-key-appearance{
+  position:fixed;top:9px;left:16px;z-index:1000001;width:fit-content!important;
+  padding:5px 13px;border-radius:30px;border:1px solid #394576;
+  background:#17213a;color:#f1f5ff;box-shadow:0 2px 8px #0001;
+}
+.st-key-appearance label{margin:0;cursor:pointer}
+.st-key-appearance p{font-weight:600;font-size:.9rem}
+.st-key-appearance:hover{border-color:#818cf8}
+body:not(:has([data-testid="stSidebar"][aria-expanded="true"])) .st-key-appearance{left:54px}
+@media(max-width:480px){.st-key-appearance [data-testid="stIconMaterial"]{display:none}}
 h1,h2,h3{letter-spacing:-.035em}
 [data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"]{background:#111827;border-radius:18px;padding:1.05rem;border:1px solid #283348;box-shadow:0 5px 16px #0002}
 .brand{font-size:.82rem;letter-spacing:.13em;font-weight:800;color:#22D3EE;margin-bottom:.7rem}
@@ -14,3 +24,5 @@ button{transition:box-shadow .18s ease}
 button:hover{box-shadow:0 0 0 2px #6366f14a}
 mark{background:#fbbf24;color:#111827;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
 @media(max-width:620px){.banner svg{display:none}.banner h1,.banner p{max-width:100%}.stMainBlockContainer{padding:3rem 1rem}}
+
+.stMainBlockContainer{padding-top:4.6rem}

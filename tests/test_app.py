@@ -59,3 +59,14 @@ def test_disclaimer_and_payment_in_ui(tmp_path, monkeypatch):
         assert result["level"] == outcome
         assert app.header[0].value == result["headline"]
         assert any(item.value == "What should I do now?" for item in app.subheader)
+
+
+def test_appearance_across_pages():
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+    assert not app.toggle[0].value
+    app.toggle[0].set_value(True).run()
+    for page in sorted((ROOT / "pages").glob("*.py")):
+        app.switch_page("pages/" + page.name).run()
+        assert not app.exception and app.toggle[0].value
+    app.toggle[0].set_value(False).run()
+    assert not app.exception and not app.session_state["light_mode"]
