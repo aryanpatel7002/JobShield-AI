@@ -41,7 +41,7 @@ def setup(title):
     if light:
         css += (ROOT / "assets/light.css").read_text(encoding="utf-8-sig")
     st.html(f"<style>{css}</style>")
-    st.toggle(":material/light_mode: Light mode", value=light,
+    st.toggle("Light mode", value=light, label_visibility="collapsed",
               key="appearance", on_change=remember_appearance)
     st.sidebar.markdown("**JobShield AI**  \nScan Before You Apply.")
     with st.sidebar:

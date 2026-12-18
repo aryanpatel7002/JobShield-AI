@@ -3,7 +3,7 @@
 
 **[Launch the live JobShield AI demo ↗](https://jobshieldd-ai.streamlit.app/)**
 
-Use the **Light mode** switch in the top-left corner to change appearance in one click. Your choice stays active across pages for this session.
+Tap the sun or moon in the top-left corner to change appearance. Your choice stays active across pages for this session.
 
 **Ask Shield** in English or Hinglish from the sidebar or a scan result. Try “Why this score?” or “Ye job safe hai?” The rule-based chat explains the current findings and missing details, with no external chatbot API. It keeps up to ten exchanges in the session. Clear the conversation anytime. Use the scanner for new offers. Shield cannot authenticate employers.
 

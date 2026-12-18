@@ -5,7 +5,8 @@
 [data-testid="stVerticalBlock"][style*="border:"] {
   background:#fff;color:#172643;border-color:#d9e2f1;
 }
-.st-key-appearance{background:white;border-color:#ccd7ef;color:#25336c}
+.stApp button:not([kind="primary"]) [data-testid="stIconMaterial"]{color:#25336c}
+.stApp [data-testid="stExpandSidebarButton"] svg{fill:#25336c}
 .stApp :is(h1,h2,h3,h4,h5,h6,label,summary,th,td,[data-testid="stMetricValue"],[data-testid="stWidgetLabel"]),
 [data-testid="stDialog"] :is(label,p,[data-testid="stText"]){color:#172643}
 .stApp [data-testid="stCaptionContainer"],[data-testid="stDialog"] [data-testid="stCaptionContainer"] p,

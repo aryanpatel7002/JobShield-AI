@@ -1,14 +1,32 @@
 .stMainBlockContainer{max-width:1120px;padding:3rem 2rem}
 .st-key-appearance{
   position:fixed;top:9px;left:16px;z-index:1000001;width:fit-content!important;
-  padding:5px 13px;border-radius:30px;border:1px solid #394576;
-  background:#17213a;color:#f1f5ff;box-shadow:0 2px 8px #0001;
+  border-radius:50%;
 }
-.st-key-appearance label{margin:0;cursor:pointer}
-.st-key-appearance p{font-weight:600;font-size:.9rem}
-.st-key-appearance:hover{border-color:#818cf8}
+.st-key-appearance label{
+  position:relative;display:grid;place-items:center;margin:0;cursor:pointer;
+  width:42px;height:42px;border-radius:50%;
+}
+.st-key-appearance label>div{display:none}
+.st-key-appearance label:hover{background:#818cf81c}
+.st-key-appearance label:has(input:focus-visible){outline:2px solid #818cf8}
+.st-key-appearance label::before,.st-key-appearance label::after{
+  content:"";position:absolute;border-radius:50%;pointer-events:none;
+  transition:transform .42s cubic-bezier(.2,.8,.3,1.25),opacity .25s;
+}
+.st-key-appearance label::before{
+  width:13px;height:13px;background:currentColor;color:#ffc84a;
+  box-shadow:0 -11px 0 -5px,8px -8px 0 -5px,11px 0 0 -5px,8px 8px 0 -5px,
+             0 11px 0 -5px,-8px 8px 0 -5px,-11px 0 0 -5px,-8px -8px 0 -5px;
+}
+.st-key-appearance label::after{
+  width:23px;height:23px;background:#4343af;opacity:0;transform:rotate(-100deg) scale(.25);
+  mask:radial-gradient(circle at 72% 26%,transparent 43%,black 46%);
+}
+.st-key-appearance label:has(input:checked)::before{opacity:0;transform:rotate(120deg) scale(.25)}
+.st-key-appearance label:has(input:checked)::after{opacity:1;transform:rotate(0) scale(1)}
+@media(prefers-reduced-motion:reduce){.st-key-appearance label::before,.st-key-appearance label::after{transition:none}}
 body:not(:has([data-testid="stSidebar"][aria-expanded="true"])) .st-key-appearance{left:54px}
-@media(max-width:480px){.st-key-appearance [data-testid="stIconMaterial"]{display:none}}
 h1,h2,h3{letter-spacing:-.035em}
 [data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"]{background:#111827;border-radius:18px;padding:1.05rem;border:1px solid #283348;box-shadow:0 5px 16px #0002}
 .brand{font-size:.82rem;letter-spacing:.13em;font-weight:800;color:#22D3EE;margin-bottom:.7rem}
