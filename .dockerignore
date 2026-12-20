@@ -1,0 +1,17 @@
+*
+!app.py
+!requirements.txt
+!packages.txt
+!assets/
+!assets/*.css
+!assets/shield.svg
+!pages/
+!pages/*.py
+!src/
+!src/*.py
+!src/trusted.json
+!models/
+!models/best_model.joblib
+!models/metrics.json
+!.streamlit/
+!.streamlit/config.toml

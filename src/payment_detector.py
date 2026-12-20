@@ -3,8 +3,11 @@
 import re
 from src.preprocessing import clean
 
-AMOUNT = r"(?:(?:₹|rs\.?|inr|\$|usd)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*\s*(?:rupees|rupaye|rupay|rs|रुपये))"
+AMOUNT = r"(?:(?:₹|rs\.?|inr|\$|usd)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*\s*(?:rupees|rupaye|rupay|rs|रुपये|रुपए|rupye|rupe))"
 EXTRA = [
+    r"(?:send|transfer|pay|deposit|remit) (?:to |into )?(?:my|our|a|the) personal (?:bank )?(?:account|upi)",
+    r"(?:paisa|paise|rupaye|fees?|deposit) (?:den[ae]|bhejn[ae]|jama|bharn[ae]) (?:hoga|hogi|karo|krdo|kar do|padega|padegi)",
+    r"(?:पैसे|रुपए|रुपये|फीस|शुल्क) (?:जमा करो|देना होगा|भेजना होगा|देनी होगी)",
     r"(?:recruitment|medical(?: examination)?|background verification|laptop delivery|training|equipment|agency)[ -](?:fees?|charges?|deposit|payment)",
     r"(?:must|need to|have to|required to|please|kindly) (?:buy|purchase) (?:your |a |the )?(?:laptop|equipment|kit|uniform)",
     r"(?:send|transfer|make|remit) (?:the |a )?payment (?:to|via|by)",
@@ -17,7 +20,7 @@ DENY = re.compile(
     r"\b(?:no|not|never|without|don['’]t|doesn['’]t|won['’]t|neither|avoid|mat)\b(?! (?:interview(?! fee)|experience|delay|later|only|miss|forget|wait|hesitate|refundable|optional)\b)"
 )
 WARNING = re.compile(
-    r"beware|fraud alert|scam(?:mer)?s? (?:may|will|often|ask)|example of (?:fraud|scam)|reported (?:a |an )?(?:message|scam)|ignore (?:any )?messages|do not fall for"
+    r"beware|fraudsters may|reported that scammers|warning example|fraud alert|scam(?:mer)?s? (?:may|will|often|ask)|example of (?:fraud|scam)|reported (?:a |an )?(?:message|scam)|ignore (?:any )?messages|do not fall for"
 )
 SPLIT = re.compile(
     r"(?<!\bRs\.)(?<!\bDr\.)(?<!\bMr\.)(?<=[.!?।])\s+|\n[ \t]*\n|(?<=\n)(?=[A-Za-z][A-Za-z ]{1,32}:)",
@@ -55,6 +58,10 @@ def context(clause: str, start: int, end: int) -> str:
         r"\b(?:lose|cancel\w*|reject\w*|forfeit|withdraw\w*)\b", right
     ):
         return "Demand"
+    if re.search(r"\b(?:optional|voluntary)\b", clause) and not re.search(
+        r"not optional|must|mandatory|required|to (?:confirm|secure)|or lose", clause
+    ):
+        return "Optional expense"
     if WARNING.search(left):
         return "Reported warning"
     if re.match(
@@ -111,8 +118,12 @@ def payment_findings(text: str, pattern: re.Pattern) -> list:
             clause = clause.strip()
             hits = list(pattern.finditer(clause))
             if not hits:
+                if re.search(r"(?:provide|supply|receive) (?:a )?free (?:laptop|equipment)", clause):
+                    records.append(
+                        dict(sentence=original, page=page, status="Employer benefit", negated=False)
+                    )
                 if re.search(
-                    r"never pay|no charges applicable|free of cost|fees? nahi|paise dene ki zarurat nahi|शुल्क नहीं",
+                    r"never pay|no charges applicable|free of cost|fees? (?:nahi|nhi|nahin)|paise dene ki zarurat (?:nahi|nhi|nahin)|शुल्क नहीं",
                     clause,
                 ):
                     records.append(
@@ -122,7 +133,7 @@ def payment_findings(text: str, pattern: re.Pattern) -> list:
             for hit in hits:
                 status = context(clause, *hit.span())
                 if status == "Demand" and re.search(
-                    r"(?:nahi|nahin|नहीं) (?:hai|hoga|leti|lagegi|देनी|लेती|है)", clause[hit.end() :]
+                    r"(?:nahi|nahin|nhi|नहीं) (?:hai|hoga|leti|lagegi|देनी|लेती|है)", clause[hit.end() :]
                 ):
                     status = "Waived or denied"
 

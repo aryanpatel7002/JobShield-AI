@@ -3,6 +3,7 @@
 import re
 from difflib import SequenceMatcher
 from urllib.parse import urlsplit
+from src.registry import compare
 from src.document_analyzer import EMAIL, WEB
 
 FREE = {"gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "yahoo.in", "rediffmail.com"}
@@ -25,6 +26,7 @@ def valid(domain):
     return bool(
         len(domain) <= 253
         and re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", domain)
+        and not re.search(r"(?:^|\.)example\.(?:com|org|net)$", domain)
         and domain.split(".")[-1] not in {"invalid", "test", "local", "example", "localhost"}
     )
 
@@ -35,9 +37,22 @@ def verify(text: str, fields: dict, links=()) -> dict:
     website = host(fields.get("website", ""))
     company = fields.get("company", "")
     notes, issues, suspect = [], [], []
-    invalid = (email and (not re.fullmatch(EMAIL, email) or not valid(domain))) or (
-        fields.get("website") and not valid(website)
-    )
+    invalid = (
+        email
+        and (
+            not re.fullmatch(EMAIL, email)
+            or ".." in email
+            or email.startswith(".")
+            or ".@" in email
+            or not valid(domain)
+        )
+    ) or (fields.get("website") and not valid(website))
+    addresses = {
+        re.sub(r"\W+", "", v.casefold())
+        for v in re.findall(r"(?im)^registered office\s*:[ \t]*([^\n]{4,180})", text)
+    }
+    if len(addresses) > 1:
+        issues.append("Registered office addresses differ. Confirm the latest filing.")
     if invalid:
         issues.append("Invalid or reserved email or website domain.")
     if domain in FREE:
@@ -86,6 +101,10 @@ def verify(text: str, fields: dict, links=()) -> dict:
         notes.append(label + (" supplied, unconfirmed." if fields.get(k) else " unavailable."))
     if re.search(r"(?i)(?:careers|jobs)[./]", text):
         notes.append("Careers link supplied. Find the employer site independently.")
+    registry, observations = compare(fields, domain, website)
+    notes.extend(observations)
+    if registry == "Information Conflict":
+        issues.append("Registration identifier differs from the local record.")
     status = (
         "Invalid Domain"
         if invalid
@@ -97,6 +116,8 @@ def verify(text: str, fields: dict, links=()) -> dict:
     )
     return dict(
         status=status,
+        registry=registry,
+        recruiter="Unverified",
         notes=notes,
         issues=issues,
         links=list(dict.fromkeys(suspect)),

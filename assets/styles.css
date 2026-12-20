@@ -51,3 +51,8 @@ mark{background:#fbbf24;color:#111827;border-radius:5px;padding:2px 5px;overflow
 .evidence.green{color:#115134;background:#dcfce7}
 .evidence.blue{color:#173f89;background:#dbeafe}
 .evidence.grey{color:#344560;background:#edf2f7}
+
+.risk-ring,.risk-ring>div{display:grid;place-content:center;text-align:center;border-radius:50%;font-variant-numeric:tabular-nums}
+.risk-ring{width:166px;height:166px;margin:8px auto 22px}
+.risk-ring>div{width:140px;height:140px}
+.risk-ring strong{font-size:2rem;line-height:1.25}

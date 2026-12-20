@@ -12,7 +12,18 @@ setup("Upload Offer Letter")
 st.write("Choose a photo, PDF, Word or plain text document. Review the text before scanning.")
 st.caption(f"JPG, JPEG, PNG, PDF, DOC, DOCX or TXT · {MAX_UPLOAD_MB} MB per file · PDFs up to 15 pages")
 st.caption("Files are processed on the app host. Remove personal details before using the public demo.")
-file = st.file_uploader("Offer letter", type=FORMATS)
+
+
+def reset_upload():
+    st.session_state.upload_index = st.session_state.get("upload_index", 0) + 1
+    for name in ("result", "letter_preview", "field_defaults"):
+        st.session_state.pop(name, None)
+    forget_chat()
+
+
+file = st.file_uploader(
+    "Offer letter", type=FORMATS, key=f"upload_{st.session_state.get('upload_index',0)}"
+)
 if not file:
     st.session_state.pop("field_defaults", None)
     st.session_state.pop("letter_preview", None)
@@ -21,8 +32,9 @@ if not file:
             forget_chat()
 else:
     data = file.getvalue()
+    st.caption(f"{len(data)/1024:,.1f} KB · Remove with × to cancel before analysis")
     source = Path(file.name).suffix[1:].upper()
-    key = source + hashlib.sha256(data).hexdigest()
+    key = source + hashlib.sha256(file.name.encode() + data).hexdigest()
     # Never share user uploads or OCR text through a global cache.
     if st.session_state.get("letter_preview", (None,))[0] != key:
         st.session_state.pop("letter_preview", None)
@@ -40,3 +52,5 @@ else:
     if notice:
         st.info(notice)
     scanner(source, text, key, dict(details, notice=notice))
+    if "result" in st.session_state:
+        st.button("Scan another document", on_click=reset_upload)

@@ -33,8 +33,15 @@ def _docx(data):
             if sum(p.file_size for p in selected) > 8 * 1024**2:
                 raise ValueError("This Word document is too complex. Export a shorter PDF.")
             lines = []
-            for part in selected:
+            for part in sorted(
+                selected,
+                key=lambda part: (
+                    0 if "header" in part.filename else 2 if "footer" in part.filename else 1
+                ),
+            ):
                 tree = ElementTree.fromstring(archive.read(part), forbid_dtd=True)
+                rows = {p: row for row in tree.iterfind(".//{*}tr") for p in row.iterfind(".//{*}p")}
+                previous = None
                 for paragraph in tree.iterfind(".//{*}p"):
                     runs = []
                     for node in paragraph.iter():
@@ -43,7 +50,12 @@ def _docx(data):
                             runs.append("\t" if tag == "tab" else "\n")
                         elif tag == "t":
                             runs.append(node.text or "")
-                    lines.append("".join(runs))
+                    row = rows.get(paragraph)
+                    if row is not None and row is previous:
+                        lines[-1] += "  " + "".join(runs)
+                    else:
+                        lines.append("".join(runs))
+                    previous = row
     except ValueError:
         raise
     except Exception as exc:
@@ -78,6 +90,9 @@ def _legacy(data):
 
 def read_upload(name, data, details=None):
     check_size(data)
+    name = re.split(r"[\\/]", name)[-1]
+    if details is not None:
+        details["name"] = re.sub(r"[^\w. ()-]", "_", name).lstrip(". ")[:120]
     ext = Path(name).suffix.lower().lstrip(".")
     if ext not in FORMATS:
         raise ValueError("Choose a JPG, JPEG, PNG, PDF, DOC, DOCX or TXT file.")

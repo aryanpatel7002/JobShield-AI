@@ -1,7 +1,10 @@
 """In-memory extraction for PDFs and photos. OCR uses local Tesseract data."""
 
 from io import BytesIO
-import os
+import os, subprocess, sys, time
+from src.signature import verify_signatures
+from src.layout import positioned_text, normalize
+from src.config import OCR_SECONDS, OCR_TOTAL_SECONDS
 import re
 from pathlib import Path
 from threading import Lock
@@ -31,7 +34,7 @@ def readable(text):
 
 
 def checked(text):
-    text = text.replace("\x00", "").strip(" \n\r\t")
+    text = normalize(text).replace("\x00", "").strip(" \n\r\t")
     if not readable(text):
         raise ValueError(
             "Insufficient readable content. Try a sharper, upright image or paste the text on Scan Job."
@@ -52,7 +55,7 @@ def tessdata():
     return next((p for p in folders if (p / "eng.traineddata").is_file()), None)
 
 
-def _ocr(pix):
+def _ocr(pix, deadline=None):
     path = tessdata()
     if not path:
         raise ValueError(
@@ -60,9 +63,19 @@ def _ocr(pix):
         )
     lang = "eng+hin" if (path / "hin.traineddata").exists() else "eng"
     try:
-        searchable = pix.pdfocr_tobytes(language=lang, tessdata=str(path))
-        with pymupdf.open(stream=searchable, filetype="pdf") as doc:
-            return doc[0].get_text(sort=True)
+        timeout = min(OCR_SECONDS, deadline - time.monotonic()) if deadline else OCR_SECONDS
+        if timeout <= 0:
+            raise subprocess.TimeoutExpired("OCR", timeout)
+        run = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "src/ocr_worker.py"), lang, str(path)],
+            input=pix.tobytes("png"),
+            capture_output=True,
+            timeout=timeout,
+            check=True,
+        )
+        return run.stdout.decode("utf8")
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("OCR time limit reached. Upload fewer pages or paste readable text.") from exc
     except Exception as exc:
         raise ValueError(
             "OCR could not read this page. Try a clearer photo or paste the text on Scan Job."
@@ -120,6 +133,7 @@ def read_pdf(data, details=None):
                     links=[],
                     signature="No PDF signature field found. Visual marks not verified.",
                 )
+            deadline = time.monotonic() + OCR_TOTAL_SECONDS
             for page in doc:
                 if details is not None:
                     for widget in page.widgets():
@@ -130,13 +144,13 @@ def read_pdf(data, details=None):
                     for link in page.get_links():
                         if link.get("uri") and len(details["links"]) < 100:
                             details["links"].append(link["uri"][:500])
-                text = page.get_text(sort=True)
+                text = positioned_text(page, details)
                 # Some scanned pages have only a selectable page number or footer.
                 if not readable(text) or (len(text.strip()) < 80 and page.get_images()):
                     zoom = min(2.5, 2300 / max(1, page.rect.width, page.rect.height))
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csRGB)
                     if pix.width and pix.height and not pix.is_unicolor:
-                        candidate = _ocr(pix)
+                        candidate = _ocr(pix, deadline)
                         if readable(candidate) and (
                             not readable(text) or len(candidate.strip()) > len(text.strip())
                         ):
@@ -153,6 +167,8 @@ def read_pdf(data, details=None):
         raise
     except Exception as exc:
         raise ValueError("Cannot read this PDF. Try exporting a new copy.") from exc
+    if details is not None and details["signature"].startswith("PDF signature field"):
+        details["signature"] = verify_signatures(data, details["signature"])
     notes = []
     if scanned:
         notes.append("OCR used on pages " + ", ".join(scanned) + ".")

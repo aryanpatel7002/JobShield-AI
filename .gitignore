@@ -11,3 +11,8 @@ data/processed/*
 .streamlit/secrets.toml
 kaggle.json
 tessdata/
+
+review-*.png
+*.pem
+*.pfx
+*.p12

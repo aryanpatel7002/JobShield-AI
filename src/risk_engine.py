@@ -31,9 +31,7 @@ PAY = "|".join(
         r"(?:पंजीकरण|रजिस्ट्रेशन|ट्रेनिंग|वेरिफिकेशन|सुरक्षा) (?:फीस|शुल्क|राशि)|(?:पैसे|रुपये) (?:भेजें|भेजो|जमा करें)",
     ]
 )
-SECRET = (
-    r"(?:otp|cvv|password|bank details|bank credentials|account number|pin|one.time password|ओटीपी|पिन)"
-)
+SECRET = r"(?:otp|cvv|password|net banking login|upi pin|bank details|bank credentials|account number|pin|one.time password|ओटीपी|पिन)"
 TASK = (
     r"(?:(?:rating|rate|review|liking|like|subscribe to|reviewing) (?:our |these |youtube |amazon |online |the )?"
     r"(?:products?|videos?|channels?|hotels?|restaurants?|apps?|listings?)|"
@@ -81,7 +79,7 @@ RULES = {
     ),
     "urgency": (
         "Time pressure",
-        r"(?:limited slots|act now|today only|last chance|within \d+ minutes|pay immediately|reply immediately)",
+        r"(?:join (?:immediately|today) or|limited slots|act now|today only|last chance|within \d+ minutes|pay immediately|reply immediately)",
         "A deadline can rush a decision.",
         "Take time to verify the offer before responding.",
     ),
@@ -208,6 +206,14 @@ def indicators(text, company="", payments=None):
                         m
                         for m in re.finditer(r"(?<!\w)" + pattern + r"(?!\w)", line)
                         if not negated(line, m, key)
+                        and not (
+                            key == "credentials"
+                            and re.search(r"payroll|salary credit", line)
+                            and re.search(r"after (?:joining|onboarding)|secure portal", line)
+                            and not re.search(
+                                r"otp|cvv|password|\bpin\b|credentials|login|whatsapp|telegram", line
+                            )
+                        )
                         and not WARNING.search(
                             BOUNDARY.split(line[max(0, m.start() - 220) : m.start()])[-1]
                         )
@@ -236,6 +242,11 @@ def finding(key, name, why, action, sentence="", page=None, phrase=""):
         phrase=phrase,
         sentence=sentence,
         page=page,
+        impact=(
+            "Critical"
+            if key in ("credentials", "payment")
+            else "High" if key == "identity" else "Medium" if points >= 12 else "Low"
+        ),
         severity=category(points),
         points=points,
         explanation=why,
@@ -250,6 +261,18 @@ def band(score):
 
 def category(score):
     return "High" if score >= HIGH else "Medium" if score >= MEDIUM else "Low"
+
+
+def grouped(flags):
+    """Count the strongest signal in closely related pairs once."""
+    keys = {f["key"] for f in flags}
+    for item in flags:
+        if (item["key"] == "urgency" and "pressure" in keys) or (
+            item["key"] == "email" and "identity" in keys
+        ):
+            item["points"] = 0
+            item["explanation"] += " Included in the related stronger warning."
+    return flags
 
 
 def assess(flags, suspicious):

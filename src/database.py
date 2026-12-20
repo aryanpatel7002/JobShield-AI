@@ -29,6 +29,12 @@ def connect():
         scan_id INTEGER PRIMARY KEY REFERENCES scans(id) ON DELETE CASCADE,
         verdict TEXT NOT NULL, updated TEXT DEFAULT CURRENT_TIMESTAMP)"""
     )
+    db.execute("CREATE INDEX IF NOT EXISTS scan_dates ON scans(date(scanned_utc))")
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS review (
+        scan_id INTEGER PRIMARY KEY REFERENCES feedback(scan_id) ON DELETE CASCADE,
+        note TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'Pending')"""
+    )
     return db
 
 
@@ -48,11 +54,35 @@ def save(source, result, pdf=None):
 FEEDBACK = ["Correct prediction", "False positive", "False negative", "Unsure"]
 
 
-def feedback(scan_id: int, verdict: str):
+def feedback(scan_id: int, verdict: str, note: str = ""):
+    if len(note) > 500:
+        raise ValueError("Use up to 500 characters.")
     if verdict not in FEEDBACK:
         raise ValueError("Unknown feedback choice.")
     with closing(connect()) as db, db:
         db.execute("INSERT OR REPLACE INTO feedback(scan_id,verdict) VALUES (?,?)", (scan_id, verdict))
+
+        db.execute("INSERT INTO review(scan_id,note) VALUES (?,?)", (scan_id, note.strip()))
+
+
+def review_queue():
+    with closing(connect()) as db:
+        return pd.read_sql_query(
+            """SELECT scan_id,verdict,note,coalesce(state,'Pending') AS state
+            FROM feedback LEFT JOIN review USING(scan_id) ORDER BY updated DESC""",
+            db,
+        )
+
+
+def review_feedback(scan_id: int, state: str):
+    if state not in ("Pending", "Reviewed", "Excluded"):
+        raise ValueError("Unknown review state.")
+    with closing(connect()) as db, db:
+        db.execute(
+            """INSERT INTO review(scan_id,note,state) VALUES (?,'',?)
+                      ON CONFLICT(scan_id) DO UPDATE SET state=excluded.state""",
+            (scan_id, state),
+        )
 
 
 def saved_pdf(scan_id: int):

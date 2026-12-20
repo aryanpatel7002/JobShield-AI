@@ -5,20 +5,23 @@ from html import escape
 from datetime import date
 
 import streamlit as st
-import plotly.graph_objects as go
+
 
 from src import database
 from src.document_analyzer import LABELS, extract_fields
 from src.employer_verifier import MCA, GST
 from src.chat_ui import launcher, forget_chat
 from src.guidance import INSUFFICIENT, REVIEW
-from src.config import ROOT, CSV, DISCLAIMER, MEDIUM, HIGH
+from src.config import APP_VERSION, ROOT, CSV, DISCLAIMER, MEDIUM, HIGH
 from src.predict import load_model, predict
 from src.report_generator import report
 
 LOCAL = os.getenv("JOBSHIELD_LOCAL") == "1"
 COLORS = {
     "Low": "#22C55E",
+    "Mild": "#C99512",
+    "Suspicious": "#EC7725",
+    "Critical": "#D32547",
     "Medium": "#F59E0B",
     "High": "#EF4444",
     INSUFFICIENT: "#94A3B8",
@@ -70,13 +73,14 @@ def setup(title):
         key="appearance",
         on_change=remember_appearance,
     )
-    st.sidebar.markdown("**JobShield AI**  \nScan Before You Apply.")
+    st.sidebar.markdown(f"**JobShield AI** · {APP_VERSION}  \nScan Before You Apply.")
     with st.sidebar:
         launcher("nav")
     groups = {
         "Main": [
             ("app.py", "Home", "home"),
             ("pages/1_Scan_Job.py", "Scan Job", "search"),
+            ("pages/8_Scan_Message.py", "Scan Message", "chat"),
             ("pages/2_Upload_PDF.py", "Upload Offer Letter", "upload_file"),
         ],
         "My activity": [
@@ -86,6 +90,7 @@ def setup(title):
         "Information": [
             ("pages/7_How_It_Works.py", "How It Works", "help"),
             ("pages/5_Model_Performance.py", "Model Performance", "monitoring"),
+            ("pages/9_Settings.py", "Settings & Privacy", "settings"),
             ("pages/6_About.py", "About", "info"),
         ],
     }
@@ -124,28 +129,15 @@ def gauge(result):
         "Low": "#16a34a",
     }[result["band"]]
     score = result["score"]
-    fig = go.Figure(
-        go.Pie(
-            values=[score, 100 - score],
-            hole=0.84,
-            sort=False,
-            marker_colors=[color, "#dce4f2" if light else "#273249"],
-            textinfo="none",
-            hoverinfo="skip",
-            showlegend=False,
-        )
-    )
-    fig.add_annotation(
-        text=f"<b>{score}</b><br> / 100",
-        showarrow=False,
-        font=dict(size=24, color="#142341" if light else "#F8FAFC"),
-        x=0.5,
-        y=0.5,
-    )
-    fig.update_layout(height=195, margin=dict(l=5, r=5, t=5, b=5))
-    st.plotly_chart(fig, config={"displayModeBar": False})
+    track = "#dce4f2" if light else "#273249"
+    center = "#ffffff" if light else "#080d18"
     st.html(
-        f'<div style="text-align:center"><strong style="border:1px solid {color};padding:6px 16px;border-radius:18px">{result["band"]} Risk</strong></div>'
+        f"""
+        <div class="risk-ring" style="background:conic-gradient({color} {score}%, {track} 0)">
+          <div style="background:{center}"><strong>{score}</strong> / 100</div>
+        </div>
+        <div style="text-align:center"><strong style="border:1px solid {color};padding:6px 16px;border-radius:18px">{result["band"]} Risk</strong></div>
+    """
     )
 
 
@@ -153,6 +145,13 @@ def show_result(result, fields):
     st.divider()
     st.header(result["headline"])
     launcher("result")
+    st.caption(result["kind"] + " · Report " + result["id"] + " · " + result["date"])
+    evidence(result["summary"], "blue")
+    if result["score"] is not None:
+        st.caption(
+            "   /   ".join(f"{k} +{v}" for k, v in result["breakdown"].items())
+            + f'   /   Model +{result["bonus"]} · capped at 100'
+        )
     st.caption(
         "Content risk · "
         + result["content"]
@@ -160,7 +159,7 @@ def show_result(result, fields):
         + str(result["content_points"])
         + " rule points)"
         + "   /   Employer · "
-        + result["employer"]["status"]
+        + result["employer"]["display"]
         + "   /   Extraction · "
         + result["quality"]
     )
@@ -219,17 +218,25 @@ def show_result(result, fields):
     if not result["flags"]:
         st.info("No configured warnings matched. Verify the role independently.")
     for flag in result["flags"]:
-        label = flag["name"] + " · " + flag["severity"]
+        label = flag["name"] + " · " + flag["impact"]
         if result["score"] is not None:
             label += f' · +{flag["points"]}'
-        with st.expander(label, expanded=flag["severity"] == "High"):
+        with st.expander(label, expanded=flag["impact"] in ("Critical", "High")):
             evidence(
                 flag["sentence"] or "No matching detail supplied.",
-                "red" if flag["severity"] == "High" else "orange" if flag["points"] else "grey",
+                (
+                    "red"
+                    if flag["impact"] in ("Critical", "High")
+                    else "orange" if flag["points"] else "grey"
+                ),
             )
             st.caption(flag["quality"] + (f' · Page {flag["page"]}' if flag["page"] else ""))
-            st.write(flag["explanation"])
+            st.text(flag["explanation"])
             st.write(flag["action"])
+    if any(p["status"] == "Optional expense" for p in result["payments"]):
+        st.info(
+            "An expense is described as optional. Confirm that declining it will not affect selection."
+        )
     if result["payments"]:
         with st.expander("Payment context and waivers"):
             for item in result["payments"][:30]:
@@ -249,7 +256,7 @@ def show_result(result, fields):
                 if details:
                     st.text("   /   ".join(details))
     employer = result["employer"]
-    with st.expander("Employer verification · " + employer["status"]):
+    with st.expander("Employer verification · " + employer["display"]):
         evidence(
             "Offer issuance unverified. Offline comparisons cannot establish who sent a letter.", "grey"
         )
@@ -258,10 +265,24 @@ def show_result(result, fields):
                 st.text(label + " · " + employer[k])
         for line in employer["issues"] + employer["notes"]:
             st.text(line)
+        st.caption(
+            "Public registry · " + employer["registry"] + "   /   Recruiter · " + employer["recruiter"]
+        )
         st.caption("Indian companies · look up registration independently")
         st.link_button("MCA company records", MCA)
         st.link_button("GST taxpayer search", GST)
     with st.expander("Document analysis · Salary · " + result["salary"]["status"]):
+        if result["pay_rows"]:
+            st.dataframe(
+                [
+                    {"Component": k, "Monthly / quoted": m or "—", "Annual": a or "—"}
+                    for k, m, a in result["pay_rows"]
+                ],
+                hide_index=True,
+            )
+            st.caption(
+                "Single amounts without a period may be one-time or annual. Confirm the pay schedule."
+            )
         for section in (result["salary"], result["checks"]):
             for kind, tone in (("checks", "green"), ("conflicts", "orange"), ("notes", "blue")):
                 for line in section.get(kind, []):
@@ -276,9 +297,10 @@ def show_result(result, fields):
         st.caption("Metadata and visible signatures do not establish authenticity.")
     st.download_button(
         "Download PDF report",
-        report(result),
+        result["pdf"],
         "JobShield-report.pdf",
         "application/pdf",
+        on_click="ignore",
         icon=":material/download:",
     )
     st.caption("Review the redacted report before sharing. Automated masking can miss personal details.")
@@ -304,9 +326,7 @@ def scanner(source, initial="", key="description", document=None):
         limit = 160 if name in ("title", "company") else 180
         detected = extracted.get(name, "")[:limit]
         prior = old.get(name, "")[:limit] if previous_key == key else ""
-        if widget not in st.session_state or (
-            detected != prior and st.session_state[widget] == prior
-        ):
+        if widget not in st.session_state or (detected != prior and st.session_state[widget] == prior):
             st.session_state[widget] = detected
     st.session_state.field_defaults = (key, extracted)
     a, b = st.columns(2)
@@ -325,6 +345,8 @@ def scanner(source, initial="", key="description", document=None):
     if key not in st.session_state:
         st.session_state[key] = initial
     label = "Job description (required)" if source == "Text" else "Extracted text · review and edit"
+    if source == "Message":
+        label = "Recruitment message or email"
     text = st.text_area(
         label,
         height=210 if source == "Text" else 310,
@@ -345,9 +367,7 @@ def scanner(source, initial="", key="description", document=None):
                     ("employment", "Employment type"),
                 ]
             ):
-                fields[name] = cols[i % 2].text_input(
-                    label, key=name, max_chars=180
-                )
+                fields[name] = cols[i % 2].text_input(label, key=name, max_chars=180)
     corrections = {k: v for k, v in fields.items() if k in extracted and v != extracted[k]}
     with st.expander("Review extracted fields · " + str(len(extracted)) + " found"):
         st.caption(
@@ -377,7 +397,7 @@ def scanner(source, initial="", key="description", document=None):
         "Also retain a redacted PDF locally",
         help="This can include excerpts and company details. Leave off for summary only.",
     )
-    signature = (source, text, fields, corrections)
+    signature = (source, text, fields, corrections, key)
     if "result" in st.session_state and st.session_state.result[0] != signature:
         st.session_state.pop("result")
         forget_chat()
@@ -385,8 +405,9 @@ def scanner(source, initial="", key="description", document=None):
         try:
             with st.spinner("Checking the text…"):
                 result = predict(text, document=document, corrections=corrections, **fields)
+                result["pdf"] = report(result)
                 if record:
-                    database.save(source, result, report(result) if keep_pdf else None)
+                    database.save(source, result, result["pdf"] if keep_pdf else None)
                     st.success("Summary saved on this device.")
                 forget_chat()
                 st.session_state["result"] = (signature, result)
@@ -413,10 +434,19 @@ def filtered():
         "UTC dates",
         (date.fromisoformat(df.scanned_utc.min()[:10]), date.fromisoformat(df.scanned_utc.max()[:10])),
     )
-    level = b.selectbox("Summary group (legacy thresholds)", ["All", *COLORS])
+    from src.risk_engine import band
+
+    level = b.selectbox(
+        "Risk band", ["All", "Low", "Mild", "Suspicious", "High", "Critical", INSUFFICIENT, REVIEW]
+    )
     if len(dates) != 2:
         st.stop()
-    result = database.history(*dates, level)
+    result = database.history(*dates)
+    result["band"] = [
+        band(x) if x is not None and x == x else legacy for x, legacy in zip(result.score, result.level)
+    ]
+    if level != "All":
+        result = result[result.band == level]
     if result.empty:
         st.info("No scans match the filters.")
         st.stop()

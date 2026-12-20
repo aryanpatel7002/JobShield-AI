@@ -1,6 +1,8 @@
 """Reproduce the grouped audit without changing production artifacts."""
 
-import json
+import json, hashlib
+from src.config import CSV
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
@@ -11,7 +13,7 @@ from src.train_model import split, scores, evaluate
 from src.predict import load_model
 from src.prepare_data import prepare, read_data
 from src.config import SEED, WEIGHTS, ROOT
-from src.risk_engine import indicators
+from src.risk_engine import indicators, grouped
 
 
 def summary(y, raw, threshold=None):
@@ -27,7 +29,9 @@ def signals(rows):
     return np.array(
         [
             [int(key in hits) for key in keys]
-            for hits in ({f["key"] for f in indicators(t)} for t in rows.description)
+            for hits in (
+                {f["key"] for f in grouped(indicators(t)) if f["points"]} for t in rows.description
+            )
         ]
     )
 
@@ -65,14 +69,27 @@ def audit():
         c = chars.fit_transform(text) if fit else chars.transform(text)
         return hstack([pipe[0].transform(rows.text), c, csr_matrix(extra) * 0.15], format="csr")
 
-    x = features(train, signals(train), True)
+    train_flags = signals(train)
+    results.update(
+        dataset_sha256=hashlib.sha256(CSV.read_bytes()).hexdigest(),
+        trained=meta["trained"],
+        model=meta["model"],
+        preprocessing="V3 word pipeline",
+    )
+    for estimator in (
+        RandomForestClassifier(n_estimators=120, class_weight="balanced", random_state=SEED),
+        GradientBoostingClassifier(random_state=SEED),
+    ):
+        estimator.fit(train_flags, train.fraudulent)
+        results[type(estimator).__name__] = summary(val.fraudulent, estimator.predict_proba(flags)[:, 1])
+    x = features(train, train_flags, True)
     candidate = LinearSVC(class_weight="balanced", random_state=SEED, max_iter=4000)
     candidate.fit(x, train.fraudulent)
     results["validation_augmented"] = summary(
         val.fraudulent, candidate.decision_function(features(val, flags))
     )
     print(results["validation_augmented"], flush=True)
-    (ROOT / "docs/upgrade_metrics.json").write_text(json.dumps(results, indent=2), encoding="utf8")
+    (ROOT / "docs/v4_metrics.json").write_text(json.dumps(results, indent=2), encoding="utf8")
 
 
 if __name__ == "__main__":

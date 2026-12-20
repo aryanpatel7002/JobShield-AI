@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.database import clear, delete, feedback, saved_pdf, FEEDBACK
+from src.database import review_queue, review_feedback, clear, delete, feedback, saved_pdf, FEEDBACK
 from src.ui import setup, filtered
 
 setup("Scan History")
@@ -24,8 +24,11 @@ with st.expander("Previous reports and feedback", expanded=True):
     else:
         st.caption("Only a summary was saved for this scan.")
     opinion = st.radio("Was the result helpful?", FEEDBACK, index=None, horizontal=True)
+    note = st.text_area(
+        "Optional explanation · omit personal details", max_chars=500, key=f"note_{scan_id}"
+    )
     if st.button("Save feedback", disabled=not opinion):
-        feedback(scan_id, opinion)
+        feedback(scan_id, opinion, note)
         st.success("Saved locally. Feedback does not change the model.")
 with st.expander("Manage local records"):
     selected = st.selectbox("Scan ID", df.id.tolist())
@@ -36,3 +39,18 @@ with st.expander("Manage local records"):
     if st.button("Clear all local history", disabled=not confirm):
         clear()
         st.rerun()
+
+with st.expander("Local feedback review"):
+    st.caption(
+        "Compare against independent evidence. Exclude uncertain or duplicate feedback. Review never changes training labels."
+    )
+    queue = review_queue()
+    if queue.empty:
+        st.caption("No feedback yet.")
+    else:
+        st.dataframe(queue, hide_index=True)
+        review_id = st.selectbox("Feedback scan ID", queue.scan_id.tolist())
+        state = st.selectbox("Decision", ["Pending", "Reviewed", "Excluded"])
+        if st.button("Record review"):
+            review_feedback(int(review_id), state)
+            st.rerun()

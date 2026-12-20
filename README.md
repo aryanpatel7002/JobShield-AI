@@ -1,7 +1,7 @@
-# JobShield AI
+# JobShield AI V4
 **Scan Before You Apply.**
 
-**[Launch the live JobShield AI demo ↗](https://jobshieldd-ai.streamlit.app/)**
+**[Open JobShield AI on Streamlit](https://jobshieldd-ai.streamlit.app/)** · [V4 changes, audit, validation and Docker setup](docs/V4.md).
 
 Tap the sun or moon in the top-left corner to change appearance. Your choice stays active across pages for this session.
 
@@ -15,11 +15,15 @@ JobShield AI helps students and first-time applicants review job postings and of
 
 | Historical classifier evaluation | Application checks |
 | --- | --- |
-| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 231 tests with the dataset and OCR data present |
+| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 357 tests with the dataset, demonstration PDF and OCR data present |
 
 The classifier missed 40 of 146 fraud-labeled postings. A low score cannot establish that an employer is genuine.
 
-## Offer review upgrade
+## V4 document review
+
+Choose **Scan Message** for a pasted conversation or email. Upload an offer to inspect editable fields and a monthly and annual pay table. The result separates employer evidence from payment demands. Settings & Privacy includes session controls and fraud awareness. Search and compare local scans by risk band and review optional feedback privately.
+
+## Earlier offer review upgrade
 
 Read the [change guide and before-and-after results](docs/OFFER_REVIEW.md) and [example configuration](.env.example). The original fee denial now receives zero payment points. The clause checks distinguish later demands, salary statements, refunds and selected anti-fraud warnings. Across 72 synthetic payment cases the previous rules made 17 errors and the revised rules made zero. These tests measure specific examples only.
 
@@ -155,7 +159,7 @@ The classifier uses title, company profile, description, requirements and benefi
 
 JobShield AI provides an automated risk assessment based on submitted information. It cannot guarantee that a job offer is genuine or fraudulent. Always verify recruitment offers through official company channels.
 
-The app compares domains offline. It cannot verify domain ownership, a registry entry, a digital certificate or the issuer. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local summary contains UTC time, source, warning names, score, category and model details. Feedback and optional redacted reports are stored separately. The app never saves the original upload to history. Local mode is for one trusted user. Anyone with access to that instance can view its history.
+The app compares domains offline. Optional registry snapshots and local certificate trust roots are documented in the V4 guide. Neither establishes domain ownership or authorization to issue an offer. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local summary contains UTC time, source, warning names, score, category and model details. Feedback and optional redacted reports are stored separately. The app never saves the original upload to history. Local mode is for one trusted user. Anyone with access to that instance can view its history.
 
 ## GitHub and Community Cloud
 
@@ -165,11 +169,11 @@ On [Streamlit Community Cloud](https://share.streamlit.io), connect GitHub, choo
 
 ## Future scope
 
-Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expanded OCR languages, FastAPI, Docker, verified company data integrations, drift monitoring and consent-based feedback for retraining.
+Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expanded OCR languages, FastAPI, live registry integrations, drift monitoring and consent-based feedback for retraining.
 
 ## Verification record
 
-The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 231 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
+The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed the original 231 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
 
 If a Windows Store installation cannot access the default pytest temp directory, use a new disposable folder for each run.
 

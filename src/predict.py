@@ -3,7 +3,8 @@ import io
 import re
 from uuid import uuid4
 from src.config import RULE_VERSION
-from src.risk_engine import finding, PAYMENT, band
+from src.entities import classify, PAY_LABELS, PAY_KEYS, ANNUAL_KEYS
+from src.risk_engine import grouped, finding, PAYMENT, band
 from src.payment_detector import payment_findings, sentences
 from src.document_analyzer import extract_fields, salary_analysis, check_document
 from src.employer_verifier import verify
@@ -51,6 +52,11 @@ def predict(description, *, document=None, corrections=None, **fields):
         "",
         description,
     )
+    model_input = re.sub(
+        r"(?im)^[ \t]*(?:fictional company|sample only|for (?:software )?testing only|test data)(?:[ /]+(?:sample only|not a valid employment offer))?[ .!\t]*$",
+        "",
+        model_input,
+    )
     text = combine(dict(fields, description=model_input))
     extra = [
         v
@@ -62,10 +68,15 @@ def predict(description, *, document=None, corrections=None, **fields):
     context = "\n\n".join([description] + extra)
     payments = payment_findings(context, PAYMENT)
     flags = indicators(context, fields.get("company", ""), payments)
-    content_points = min(100, sum(f["points"] for f in flags))
+
     employer = verify(description, fields, document.get("links", []))
     salary = salary_analysis(fields, description)
     checks = check_document(description, fields)
+    dates = [re.match(r"(?:D:)?(\d{14})", document.get(k, "") or "") for k in ("created", "modified")]
+    if all(dates) and dates[0][1] > dates[1][1]:
+        checks["notes"].append(
+            "PDF modification appears earlier than creation. Check device clocks and time zones."
+        )
     if "Multiple values for company name." in checks["conflicts"]:
         employer["issues"].append("Different company names appear in labelled fields.")
         if employer["status"] != "Invalid Domain":
@@ -80,6 +91,13 @@ def predict(description, *, document=None, corrections=None, **fields):
             ),
             (None, ""),
         )
+        if (
+            key == "identity"
+            and fields.get("email")
+            and fields["email"] in sentence
+            and employer["domain"]
+        ):
+            sentence = fields["email"]
         item = finding(key, name, why, action, sentence, page)
         item["quality"] = "Cross-check"
         flags.append(item)
@@ -90,7 +108,13 @@ def predict(description, *, document=None, corrections=None, **fields):
             "Employer details conflict",
             " ".join(employer["issues"]),
             "Check the official domain and registration independently.",
-            [fields.get("email"), fields.get("website"), "Company:"],
+            (
+                [fields.get("email")]
+                if fields.get("email")
+                and fields["email"] in description
+                and any("domain" in issue or "email" in issue for issue in employer["issues"])
+                else [fields.get("website"), "Company:", "Registered office:", "GSTIN", "CIN"]
+            ),
         )
     if employer["links"]:
         add(
@@ -107,8 +131,31 @@ def predict(description, *, document=None, corrections=None, **fields):
             "Conflicting terms",
             " · ".join(conflicts),
             "Request corrected terms in writing.",
-            ["salary", "gross", "joining", "start date", "reference", "employment type"],
+            ["salary", "gross", "joining", "deadline", "start date", "reference", "employment type"],
         )
+    employer["display"] = (
+        "Information Conflict"
+        if employer["status"] == "Inconsistent Information"
+        else employer["status"]
+    )
+    grouped(flags)
+    breakdown = dict.fromkeys(["Recruitment", "Financial", "Employer", "Document", "Privacy"], 0)
+    groups = {
+        "payment": "Financial",
+        "identity": "Employer",
+        "email": "Employer",
+        "terms": "Document",
+        "credentials": "Privacy",
+        "documents": "Privacy",
+    }
+    for item in flags:
+        breakdown[groups.get(item["key"], "Recruitment")] += item["points"]
+    content_points = min(
+        100,
+        sum(breakdown.values())
+        - breakdown["Document"]
+        - sum(f["points"] for f in flags if f["key"] == "identity"),
+    )
     for item in flags + payments:
         if not document.get("pages") or item.get("sentence") not in description:
             item["page"] = None
@@ -119,7 +166,7 @@ def predict(description, *, document=None, corrections=None, **fields):
         if document.get("missing")
         else (
             "OCR · review"
-            if "OCR" in document.get("notice", "")
+            if document.get("ocr") or "OCR" in document.get("notice", "")
             else "Readable text" if document else "User input"
         )
     )
@@ -151,6 +198,17 @@ def predict(description, *, document=None, corrections=None, **fields):
         id=uuid4().hex[:12].upper(),
         document=document,
         quality=quality,
+        kind=classify(description),
+        breakdown=breakdown,
+        pay_rows=[
+            (
+                k.title(),
+                fields.get(PAY_KEYS.get(k, k), ""),
+                fields.get(ANNUAL_KEYS.get(k, "annual_" + k), ""),
+            )
+            for k in PAY_LABELS
+            if fields.get(PAY_KEYS.get(k, k)) or fields.get(ANNUAL_KEYS.get(k, "annual_" + k))
+        ],
         fields=fields,
         employer=employer,
         salary=salary,
@@ -176,4 +234,18 @@ def predict(description, *, document=None, corrections=None, **fields):
     result["band"] = band(result["score"]) if result["score"] is not None else result["level"]
     if result["score"] is not None and result["band"] in ("High", "Critical"):
         result["headline"] = "Pause and verify this offer independently"
+    reasons = [f"{k} +{v}" for k, v in breakdown.items() if v]
+    if result["bonus"]:
+        reasons.append(f'Model +{result["bonus"]}')
+    result["summary"] = " · ".join(reasons) or "No scored indicators"
+    if result["score"] is None:
+        result["summary"] = "Overall score withheld. Review the available evidence."
+    elif reasons and label == "Ordinary pattern":
+        result["summary"] += ". The model matches ordinary wording. Specific warnings still count."
+    if any(p["negated"] for p in payments) and not breakdown["Financial"]:
+        result["summary"] += " Fee waiver or warning detected. Payment contributes 0 points."
+    if any(p["status"] == "Optional expense" for p in payments):
+        result["actions"].insert(
+            0, "Confirm that declining optional expenses will not affect selection."
+        )
     return result

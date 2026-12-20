@@ -10,7 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether
+from reportlab.platypus import Table, TableStyle, SimpleDocTemplate, Paragraph, Spacer, KeepTogether
 
 from src.config import DISCLAIMER
 
@@ -81,16 +81,46 @@ def _build(result, title, company):
         for key in ("candidate", "hr", "phone", "address", "reference"):
             if len(fields.get(key, "")) > 2:
                 value = re.sub(re.escape(fields[key]), "[redacted]", value, flags=re.I)
+        value = re.sub(
+            r"(?i)\b(password|otp|cvv|pin|passcode)\s*(?:is\b|:|=)\s*\S+", r"\1 [redacted]", value
+        )
         return re.sub(
             r"(?i)[^\s@]{1,90}@[^\s@]+|https?://\S+|(?:\d[ -]*){7,}|\b[A-Z]{5}\d{4}[A-Z]\b|\b(?:otp|pin|password|cvv)\s*(?:is|:|=)?\s*\d{3,6}\b",
             "[redacted]",
             value,
         )
 
+    pay = []
+    if result["pay_rows"]:
+        rows = [[para(t, 9, "#FFFFFF", True) for t in ("Component", "Monthly / quoted", "Annual")]]
+        rows += [[para(redact(x or "–"), 9) for x in row] for row in result["pay_rows"]]
+        pay = [
+            Table(
+                rows,
+                colWidths=[150, 164, 168],
+                repeatRows=1,
+                style=TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#243954")),
+                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#EFF4FA"), colors.white]),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ]
+                ),
+            ),
+            Spacer(1, 8),
+        ]
+    ref = fields.get("reference", "")
     story = [
         para("OFFER REVIEW   /   " + result["date"], 9, "#475569", True),
         para(
             "Report " + result["id"] + "   ·   " + redact(result["document"].get("name", "Pasted text"))
+        ),
+        para(
+            result["kind"]
+            + "   /   Joining · "
+            + redact(fields.get("joining") or "Unknown")
+            + "   /   Reference · "
+            + ("…" + ref[-4:] if len(ref) > 6 else "Withheld" if ref else "Unknown")
         ),
         para(redact(title or "Job posting"), 20, bold=True),
         para(redact(company or "Employer unspecified")),
@@ -100,9 +130,12 @@ def _build(result, title, company):
             if result["score"] is not None
             else result["level"] + " · No numeric score"
         ),
+        para(result["summary"], 10, "#324688", True),
         para("Content risk · " + result["content"] + "   /   Extraction · " + result["quality"]),
-        para("Employer · " + result["employer"]["status"] + ". Offer issuance unverified."),
-        para("Salary · " + result["salary"]["status"]),
+        para("Employer · " + result["employer"]["display"] + ". Offer issuance unverified."),
+        para("Registry record · " + result["employer"]["registry"] + "   /   Recruiter unverified"),
+        para("Salary · " + result["salary"]["status"], 11, bold=True),
+        *pay,
         *[
             para(redact(note))
             for note in result["salary"]["checks"]
@@ -123,26 +156,41 @@ def _build(result, title, company):
         ),
         para("Model result — " + result["ml"] + " · " + result["version"]),
         Spacer(1, 9),
-        para("Warning indicators", 13, bold=True),
     ]
+    heading = para("Warning indicators", 13, bold=True)
     if not result["flags"]:
+        story.append(heading)
         story.append(para("No configured warnings matched."))
-    for flag in result["flags"]:
-        label = flag["name"] + " · " + flag["severity"] + " · " + flag["quality"]
+    for index, flag in enumerate(result["flags"]):
+        label = flag["name"] + " · " + flag["impact"] + " · " + flag["quality"]
         if flag.get("page"):
             label += " · Page " + str(flag["page"])
         if result["score"] is not None:
             label += f'   +{flag["points"]}'
-        story.append(KeepTogether([para(label, 11, "#4338CA", True), para(flag["explanation"])]))
+        block = [para(label, 11, "#4338CA", True), para(redact(flag["explanation"]))]
         if flag["sentence"]:
-            story.append(para(redact(flag["sentence"]), 9))
-        story.append(para(flag["action"], 9, "#334155"))
+            quote = redact(flag["sentence"])
+            if flag["key"] == "identity" and "@" in flag["sentence"]:
+                quote += " · Domain " + redact(result["employer"]["domain"])
+            block.append(para(quote, 9))
+        block.append(para(flag["action"], 9, "#334155"))
+        if index == 0:
+            block.insert(0, heading)
+        story.append(KeepTogether(block))
     if result["positives"]:
         story.append(para("Reassuring wording · verify independently", 12, "#116149", True))
-        story.extend(para(redact(s)) for s in result["positives"][:12])
+        for statement in result["positives"][:12]:
+            item = next(p for p in result["payments"] if p["sentence"] == statement)
+            story.append(
+                para(
+                    (f"Page {item['page']} · " if item["page"] else "") + "+0 · " + redact(statement),
+                    10,
+                    "#116149",
+                )
+            )
     story.append(
         para(
-            "Limitations · OCR and language rules can miss context. Points are not probabilities. No registry or certificate validation.",
+            "Limitations · OCR and language rules can miss context. Points are not probabilities. Offline checks cannot confirm hiring authority.",
             9,
         )
     )
