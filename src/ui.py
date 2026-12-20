@@ -293,18 +293,32 @@ def scanner(source, initial="", key="description", document=None):
     fields = {}
     prefix = "" if source == "Text" else key + "_"
     extracted = extract_fields(st.session_state.get(key, initial))
+    # Keyed inputs keep their original blank value when text is pasted later.
+    # Refresh untouched values before rendering and retain deliberate corrections.
+    previous_key, old = st.session_state.get("field_defaults", (None, {}))
+    direct = {"title", "company"}
+    if source == "Text":
+        direct.update(("email", "location", "experience", "employment"))
+    for name in LABELS:
+        widget = prefix + (name if name in direct else "meta_" + name)
+        limit = 160 if name in ("title", "company") else 180
+        detected = extracted.get(name, "")[:limit]
+        prior = old.get(name, "")[:limit] if previous_key == key else ""
+        if widget not in st.session_state or (
+            detected != prior and st.session_state[widget] == prior
+        ):
+            st.session_state[widget] = detected
+    st.session_state.field_defaults = (key, extracted)
     a, b = st.columns(2)
     fields["title"] = a.text_input(
         "Job title",
         key=prefix + "title",
-        value=extracted.get("title", "")[:160],
         max_chars=160,
         placeholder="Optional",
     )
     fields["company"] = b.text_input(
         "Company name",
         key=prefix + "company",
-        value=extracted.get("company", "")[:160],
         max_chars=160,
         placeholder="Optional",
     )
@@ -332,7 +346,7 @@ def scanner(source, initial="", key="description", document=None):
                 ]
             ):
                 fields[name] = cols[i % 2].text_input(
-                    label, value=extracted.get(name, "")[:180], key=name, max_chars=180
+                    label, key=name, max_chars=180
                 )
     corrections = {k: v for k, v in fields.items() if k in extracted and v != extracted[k]}
     with st.expander("Review extracted fields · " + str(len(extracted)) + " found"):
@@ -344,7 +358,7 @@ def scanner(source, initial="", key="description", document=None):
             if name in fields:
                 continue
             original = extracted.get(name, "")[:180]
-            value = cols[i % 2].text_input(label, original, key=prefix + "meta_" + name, max_chars=180)
+            value = cols[i % 2].text_input(label, key=prefix + "meta_" + name, max_chars=180)
             if value != original:
                 corrections[name] = value
         st.caption(

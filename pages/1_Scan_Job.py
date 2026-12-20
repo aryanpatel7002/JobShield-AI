@@ -6,6 +6,10 @@ from src.chat_ui import forget_chat
 
 def reset(sample=None):
     forget_chat()
+    st.session_state.pop("field_defaults", None)
+    for name in list(st.session_state):
+        if name.startswith("meta_"):
+            st.session_state.pop(name)
     for key in ["title","company","description","salary","email","location","experience","employment","result"]:
         st.session_state.pop(key, None)
     if sample:

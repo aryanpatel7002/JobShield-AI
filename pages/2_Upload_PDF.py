@@ -14,6 +14,7 @@ st.caption(f"JPG, JPEG, PNG, PDF, DOC, DOCX or TXT · {MAX_UPLOAD_MB} MB per fil
 st.caption("Files are processed on the app host. Remove personal details before using the public demo.")
 file = st.file_uploader("Offer letter", type=FORMATS)
 if not file:
+    st.session_state.pop("field_defaults", None)
     st.session_state.pop("letter_preview", None)
     if st.session_state.get("result", ((None,),))[0][0] != "Text":
         if st.session_state.pop("result", None):

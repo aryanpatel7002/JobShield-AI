@@ -74,6 +74,7 @@ History is disabled on the public site. On private localhost, enable JOBSHIELD_L
 | docs/OFFER_REVIEW.md | Added |
 | docs/upgrade_metrics.json | Added |
 | packages.txt | Modified |
+| pages/1_Scan_Job.py | Modified |
 | pages/2_Upload_PDF.py | Modified |
 | pages/4_History.py | Modified |
 | pages/5_Model_Performance.py | Modified |

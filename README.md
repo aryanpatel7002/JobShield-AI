@@ -15,7 +15,7 @@ JobShield AI helps students and first-time applicants review job postings and of
 
 | Historical classifier evaluation | Application checks |
 | --- | --- |
-| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 230 tests with the dataset and OCR data present |
+| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 231 tests with the dataset and OCR data present |
 
 The classifier missed 40 of 146 fraud-labeled postings. A low score cannot establish that an employer is genuine.
 
@@ -169,7 +169,7 @@ Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expande
 
 ## Verification record
 
-The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 230 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
+The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 231 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
 
 If a Windows Store installation cannot access the default pytest temp directory, use a new disposable folder for each run.
 

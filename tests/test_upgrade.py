@@ -225,3 +225,21 @@ def test_repeated_payment_and_corrections():
     )
     assert len([f for f in result["flags"] if f["key"] == "payment"]) == 1
     assert result["salary"]["status"] == "Check figures"
+
+
+def test_live_paste_and_salary_override():
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    app.switch_page("pages/1_Scan_Job.py").run()
+    app.text_area[0].set_value(OFFER).run()
+    assert app.text_input(key="company").value == "Nexora Global Tech"
+    assert app.text_input(key="meta_monthly").value == "₹50,000"
+    app.button[2].click().run()
+    result = app.session_state["result"][1]
+    assert result["employer"]["status"] == "Unverified"
+    assert result["salary"]["status"] == "Passed"
+    app.text_input(key="meta_monthly").set_value("₹40,000").run()
+    app.text_area[0].set_value(OFFER + " More details.").run()
+    app.button[2].click().run()
+    assert app.session_state["result"][1]["salary"]["status"] == "Check figures"
+    app.button[1].click().run()
+    assert not app.text_input(key="meta_monthly").value and not app.exception
