@@ -34,14 +34,14 @@ launcher("home")
 st.subheader("How it works")
 for col, title, detail in zip(st.columns(3),
         ["01   Add an offer", "02   Inspect signals", "03   Verify details"],
-        ["Paste a posting or upload a photo, PDF or Word file.",
+        ["Paste a posting or upload a photo, PDF, Word or text file.",
          "Read the warnings or see which details are missing.",
          "Use the action list to check claims with the employer."]):
     with col.container(border=True):
         st.markdown("**" + title + "**")
         st.caption(detail)
 st.subheader("Key features")
-st.write("Phrase highlights   ·   Model explanations   ·   PDF reports   ·   Optional local trends")
+st.write("Evidence highlights   ·   Salary checks   ·   Employer details   ·   PDF reports   ·   Optional local trends")
 with st.expander("Explore sample messages (synthetic)"):
     for label, sample in SAMPLES.items():
         st.markdown("**" + label + "**")

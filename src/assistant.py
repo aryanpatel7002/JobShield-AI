@@ -4,6 +4,12 @@ import re
 from src.guidance import INSUFFICIENT, REVIEW
 
 REASONS = {
+    "pressure": "Pressure mein decision mat lo. Placement cell se baat karo.",
+    "documents": "ID documents jaldi ya chat par maange gaye hain. Official portal check karo.",
+    "identity": "Company aur contact details match nahi ho rahi hain. HR se verify karo.",
+    "agent": "Agent ko company ne authorize kiya hai ya nahi, check karo.",
+    "links": "Link suspicious lagta hai. Official website khud kholo.",
+    "terms": "Salary ya dates dobara check karo. Written clarification maango.",
     "payment": "Joining ya verification ke liye paise maange ja rahe hain. Refund ka promise bhi guarantee nahi hai.",
     "credentials": "Sensitive account details maangi gayi hain. OTP, PIN ya password share mat karo.",
     "tasks": "Simple tasks ya ratings ko payment ya chat se joda gaya hai. Payout ke liye wallet recharge mat karo.",
@@ -51,7 +57,7 @@ def explain(result, hi):
         intro = ("The model found suspicious wording without a major rule match. Review manually.",
                  "Model ko wording suspicious lagi, lekin koi bada rule match nahi hua. Details manually check karo.")[hi]
     else:
-        intro = f"{level} risk · {score}/100. "
+        intro = f"{result.get('band',level)} risk · {score}/100. "
         intro += {
             "Low": ("No major warning matched. This does not prove the job is safe.", "Koi bada warning sign nahi mila. Safety ki guarantee nahi hai."),
             "Medium": ("Check the warnings before proceeding.", "Aage badhne se pehle warnings check karo."),

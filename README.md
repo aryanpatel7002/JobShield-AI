@@ -9,15 +9,24 @@ Tap the sun or moon in the top-left corner to change appearance. Your choice sta
 
 Try a sample offer on **Scan Job**. The public demo processes uploads on Streamlit Community Cloud with persistent history disabled. Use synthetic examples and keep personal documents private.
 
-JobShield AI helps students and first-time applicants review job postings and offer letters in photos, PDFs and Word documents. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
+JobShield AI helps students and first-time applicants review job postings and offer letters in photos, PDFs, text and Word documents. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
 
 **[Try the examples](#quick-demo) · [Evaluation](#results-from-the-supplied-training-run) · [Project report](docs/PROJECT_REPORT.md) · [Viva questions](docs/VIVA_QUESTIONS.md) · [Cross-questions](docs/CROSS_QUESTIONS.md)**
 
 | Historical classifier evaluation | Application checks |
 | --- | --- |
-| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 127 tests with the dataset and OCR data present |
+| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 230 tests with the dataset and OCR data present |
 
 The classifier missed 40 of 146 fraud-labeled postings. A low score cannot establish that an employer is genuine.
+
+## Offer review upgrade
+
+Read the [change guide and before-and-after results](docs/OFFER_REVIEW.md) and [example configuration](.env.example). The original fee denial now receives zero payment points. The clause checks distinguish later demands, salary statements, refunds and selected anti-fraud warnings. Across 72 synthetic payment cases the previous rules made 17 errors and the revised rules made zero. These tests measure specific examples only.
+
+- Correct extracted company, candidate, pay, dates, role and contact fields before scanning. Check the editable preview and page references.
+- Expand evidence highlights, payment details, offline employer checks and document analysis. Compare pay components and dates, inspect PDF metadata and see signature limitations.
+- Download a numbered report with evidence, redaction, scan ID and next steps. Check for personal details before sharing.
+- In private local mode, search and compare scans, save feedback and optionally retain redacted PDF reports for download.
 
 ## Quick demo
 
@@ -34,7 +43,7 @@ Explore the [executed notebook](notebooks/exploratory_analysis.ipynb), [English 
 ## What you can do
 
 - Analyze a pasted job or internship with optional title, company, recruiter email, salary, location, experience and employment type.
-- Upload a JPG, JPEG, PNG, PDF, DOCX or DOC up to 20 MB. Review and edit the extracted text before scanning.
+- Upload a JPG, JPEG, PNG, PDF, TXT, DOCX or DOC up to 20 MB. Review and edit the extracted text before scanning.
 - Compare the classifier decision, signed word contributions, matched warnings and a combined 0–100 point gauge. Export a PDF summary.
 - Choose a synthetic example from Scan Job. Use the Indian challenge set for rule regression tests only.
 - Opt in to local summaries, explore filtered Plotly trends, export CSV and delete individual or all records.
@@ -60,6 +69,7 @@ Open the local URL printed by Streamlit. Stop with Ctrl+C. After installation, d
 
 Choose **Upload Offer Letter**, select one file, correct any extraction errors and click **Analyze Job**. Title and employer fields are optional. The scanner evaluates the editable text. It cannot authenticate a logo, signature or stamp.
 
+- **TXT** accepts UTF-8 plain text. Binary and invalid encodings are rejected.
 - **Photos** support JPG, JPEG and PNG. Use an upright, clear image up to 32 megapixels and 12,000 pixels per side.
 - **PDFs** support up to 15 unlocked pages. The scanner uses selectable text when possible and tries OCR on image pages with little text. Check mixed pages for omitted content.
 - **Word** supports DOCX paragraphs, tables, headers and footers and older binary DOC files. Embedded pictures are not read in Word. Export image-based Word files to PDF first.
@@ -126,7 +136,7 @@ flowchart TD
 
 ## Applicant guidance
 
-The sidebar groups pages into Main, My activity and Information. Choose **Scan Job** to load a sample message or **Upload Offer Letter** for images, PDFs or Word files. The result starts with a plain-language verdict and a checklist tailored to the offer. The report includes the same next steps.
+The sidebar groups pages into Main, My activity and Information. Choose **Scan Job** to load a sample message or **Upload Offer Letter** for images, PDFs, text or Word files. The result starts with a plain-language verdict and a checklist tailored to the offer. The report includes the same next steps.
 
 - **Insufficient information** appears without points if specific duties are unclear or both role and employer are missing, unless a substantial warning takes priority. Recognition uses English duty terms and a minimum of eight words for duties. Explicit demands can be much shorter.
 - **Review** appears without points if only the model raises concern and there is no rule worth 30 or more. Check the duties independently. Routine payroll or stipend language can affect a classifier.
@@ -137,7 +147,7 @@ See [the 52-scenario comparison](docs/INDIAN_OFFER_TESTS.md). Examples are synth
 
 ## How to interpret an assessment
 
-Each matched category counts once. Payment language adds 65, sensitive credentials 75, promised selection 30, bypassed interviews 30, earnings claims 35, urgency 12, personal email 8, unclear employer 5 and chat platform 10. Paid online task language with earnings or chat context adds 50. A suspicious ML decision adds 30 when scoring is appropriate. Cap at 100. Low is 0–29, Medium 30–59 and High 60–100. These are adjustable heuristics in src/config.py. A margin is a signed decision score. Neither margin nor points are fraud probabilities.
+Each signal category counts once. Payment demands contribute 65 points and credential requests 75. A suspicious model result contributes 30 when scoring is appropriate. Missing employer information contributes zero. Scores stop at 100. The dashboard, chatbot and reports use Low 0–20, Mild 21–40, Suspicious 41–60, High 61–80 and Critical 81–100. Existing history groups retain Low 0–29, Medium 30–59 and High 60–100 for compatibility. The rules and thresholds in [config.py](src/config.py) are heuristics. Neither margin nor points are fraud probabilities.
 
 The classifier uses title, company profile, description, requirements and benefits when present. At scan time the title and description are available, and other form details provide rule context. Positive TF-IDF × coefficient terms push toward the fraud class. The intercept and remaining terms also matter. Lower thresholds can recover missed cases and increase false positives.
 
@@ -145,7 +155,7 @@ The classifier uses title, company profile, description, requirements and benefi
 
 JobShield AI provides an automated risk assessment based on submitted information. It cannot guarantee that a job offer is genuine or fraudulent. Always verify recruitment offers through official company channels.
 
-The app performs no registry, identity or domain verification. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local database contains UTC time, source, warning names, score, category and model details only. Local mode is for one trusted user. Anyone with access to that instance can view its history.
+The app compares domains offline. It cannot verify domain ownership, a registry entry, a digital certificate or the issuer. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local summary contains UTC time, source, warning names, score, category and model details. Feedback and optional redacted reports are stored separately. The app never saves the original upload to history. Local mode is for one trusted user. Anyone with access to that instance can view its history.
 
 ## GitHub and Community Cloud
 
@@ -159,7 +169,7 @@ Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expande
 
 ## Verification record
 
-The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 127 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
+The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed 230 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
 
 If a Windows Store installation cannot access the default pytest temp directory, use a new disposable folder for each run.
 

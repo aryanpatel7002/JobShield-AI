@@ -44,3 +44,10 @@ mark{background:#fbbf24;color:#111827;border-radius:5px;padding:2px 5px;overflow
 @media(max-width:620px){.banner svg{display:none}.banner h1,.banner p{max-width:100%}.stMainBlockContainer{padding:3rem 1rem}}
 
 .stMainBlockContainer{padding-top:4.6rem}
+
+.evidence{padding:.75rem 1rem;border-radius:8px;border-left:4px solid;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.evidence.red{color:#871a21;background:#fee2e2}
+.evidence.orange{color:#843708;background:#ffedd5}
+.evidence.green{color:#115134;background:#dcfce7}
+.evidence.blue{color:#173f89;background:#dbeafe}
+.evidence.grey{color:#344560;background:#edf2f7}

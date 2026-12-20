@@ -21,6 +21,8 @@ st.subheader("Held-out test results")
 keys = ["accuracy","precision","recall","f1","ap","auc"]
 for col, key in zip(st.columns(6), keys):
     col.metric(key.upper(), f"{test[key]:.1%}")
+(tn,fp),(fn,tp) = test["matrix"]
+st.caption(f"False positive rate {fp/(fp+tn):.2%} · False negative rate {fn/(tp+fn):.2%} · Average precision is reported as AP.")
 a,b = st.columns(2)
 a.plotly_chart(px.imshow(test["matrix"], x=["Ordinary","Fraud"], y=["Ordinary","Fraud"],
                          labels=dict(x="Predicted", y="Actual"), text_auto=True,

@@ -9,8 +9,8 @@ from src.ui import scanner, setup
 from src.chat_ui import forget_chat
 
 setup("Upload Offer Letter")
-st.write("Choose a photo, PDF or Word document. Review the text before scanning.")
-st.caption(f"JPG, JPEG, PNG, PDF, DOC or DOCX · {MAX_UPLOAD_MB} MB per file · PDFs up to 15 pages")
+st.write("Choose a photo, PDF, Word or plain text document. Review the text before scanning.")
+st.caption(f"JPG, JPEG, PNG, PDF, DOC, DOCX or TXT · {MAX_UPLOAD_MB} MB per file · PDFs up to 15 pages")
 st.caption("Files are processed on the app host. Remove personal details before using the public demo.")
 file = st.file_uploader("Offer letter", type=FORMATS)
 if not file:
@@ -29,12 +29,13 @@ else:
         forget_chat()
         try:
             with st.spinner("Reading the document… Photos and scans may take a moment."):
-                text, notice = read_upload(file.name, data)
+                details = dict(name=Path(file.name).name[:120])
+                text, notice = read_upload(file.name, data, details)
         except ValueError as error:
             st.error(str(error))
             st.stop()
-        st.session_state.letter_preview = (key, text, notice)
-    _, text, notice = st.session_state.letter_preview
+        st.session_state.letter_preview = (key, text, notice, details)
+    _, text, notice, details = st.session_state.letter_preview
     if notice:
         st.info(notice)
-    scanner(source, text, key)
+    scanner(source, text, key, dict(details, notice=notice))

@@ -1,5 +1,6 @@
 import io
 import re
+from threading import Lock
 from html import escape
 from pathlib import Path
 
@@ -14,52 +15,143 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogethe
 from src.config import DISCLAIMER
 
 
+_font_lock = Lock()
+
+
 def report(result, title="", company=""):
+    with _font_lock:
+        return _build(result, title, company)
+
+
+def _build(result, title, company):
     """Portable Unicode fonts come with Matplotlib."""
     fonts = Path(matplotlib.get_data_path()) / "fonts/ttf"
     for name in ["DejaVuSans", "DejaVuSans-Bold"]:
         pdfmetrics.registerFont(TTFont(name, str(fonts / (name + ".ttf"))))
+    devanagari = next(
+        (
+            x
+            for x in (
+                Path("C:/Windows/Fonts/Nirmala.ttf"),
+                Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"),
+            )
+            if x.is_file()
+        ),
+        None,
+    )
+    if devanagari:
+        pdfmetrics.registerFont(TTFont("Hindi", str(devanagari)))
+    fields = result.get("fields", {})
+    title = title or fields.get("title", "")
+    company = company or fields.get("company", "")
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title="JobShield AI screening report",
-                            leftMargin=44, rightMargin=44, topMargin=52, bottomMargin=52)
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        title="JobShield AI screening report",
+        leftMargin=44,
+        rightMargin=44,
+        topMargin=52,
+        bottomMargin=52,
+    )
 
     def para(text, size=10, color="#25334A", bold=False):
-        style = ParagraphStyle("text", fontName="DejaVuSans-Bold" if bold else "DejaVuSans",
-                               fontSize=size, leading=size*1.5, textColor=colors.HexColor(color),
-                               spaceAfter=7)
-        return Paragraph(escape(text), style)
+        style = ParagraphStyle(
+            "text",
+            fontName="DejaVuSans-Bold" if bold else "DejaVuSans",
+            fontSize=size,
+            leading=size * 1.5,
+            textColor=colors.HexColor(color),
+            spaceAfter=7,
+        )
+        safe = escape(re.sub(r"[\x00-\x08\x0b-\x1f]", " ", text))
+        if devanagari:
+            safe = re.sub(r"[\u0900-\u097f]+", r'<font name="Hindi">\g<0></font>', safe)
+        return Paragraph(safe, style)
 
     def page(canvas, document):
         canvas.setFillColor(colors.HexColor("#111827"))
-        canvas.rect(0, A4[1]-36, A4[0], 36, fill=1, stroke=0)
+        canvas.rect(0, A4[1] - 36, A4[0], 36, fill=1, stroke=0)
         canvas.setFillColor(colors.white)
         canvas.setFont("DejaVuSans-Bold", 10)
-        canvas.drawString(44, A4[1]-22, "JobShield AI   /   Scan Before You Apply.")
-        canvas.drawRightString(A4[0]-44, A4[1]-22, str(document.page))
+        canvas.drawString(44, A4[1] - 22, "JobShield AI   /   Scan Before You Apply.")
+        canvas.drawRightString(A4[0] - 44, A4[1] - 22, str(document.page))
 
     def redact(value):
-        return re.sub(r"\S+@\S+|(?:\d[\s-]*){7,}", "[redacted]", value)
+        for key in ("candidate", "hr", "phone", "address", "reference"):
+            if len(fields.get(key, "")) > 2:
+                value = re.sub(re.escape(fields[key]), "[redacted]", value, flags=re.I)
+        return re.sub(
+            r"(?i)[^\s@]{1,90}@[^\s@]+|https?://\S+|(?:\d[ -]*){7,}|\b[A-Z]{5}\d{4}[A-Z]\b|\b(?:otp|pin|password|cvv)\s*(?:is|:|=)?\s*\d{3,6}\b",
+            "[redacted]",
+            value,
+        )
 
-    story = [para("OFFER REVIEW   /   " + result["date"], 9, "#475569", True),
-             para(redact(title or "Job posting"), 20, bold=True),
-             para(redact(company or "Employer unspecified")),
-             para(result["headline"], 16, "#4338CA", True),
-             para(f'{result["level"]} Risk · {result["score"]}/100 heuristic points' if result["score"] is not None
-                  else result["level"] + " · No numeric score"),
-             para("Employer unverified. Check the vacancy independently."),
-             para("Model result — " + result["ml"] + " · " + result["version"]),
-             Spacer(1, 9), para("Warning indicators", 13, bold=True)]
+    story = [
+        para("OFFER REVIEW   /   " + result["date"], 9, "#475569", True),
+        para(
+            "Report " + result["id"] + "   ·   " + redact(result["document"].get("name", "Pasted text"))
+        ),
+        para(redact(title or "Job posting"), 20, bold=True),
+        para(redact(company or "Employer unspecified")),
+        para(result["headline"], 16, "#4338CA", True),
+        para(
+            f'{result["band"]} Risk · {result["score"]}/100 heuristic points'
+            if result["score"] is not None
+            else result["level"] + " · No numeric score"
+        ),
+        para("Content risk · " + result["content"] + "   /   Extraction · " + result["quality"]),
+        para("Employer · " + result["employer"]["status"] + ". Offer issuance unverified."),
+        para("Salary · " + result["salary"]["status"]),
+        *[
+            para(redact(note))
+            for note in result["salary"]["checks"]
+            + result["salary"]["conflicts"]
+            + result["salary"]["notes"]
+            + result["checks"]["conflicts"]
+            + result["checks"]["notes"]
+        ],
+        para(result["document"].get("signature", "No digital signature verified.")),
+        para(
+            "Rule points "
+            + str(sum(f["points"] for f in result["flags"]))
+            + " · ML points "
+            + str(result["bonus"])
+            + " · Capped at 100"
+            if result["score"] is not None
+            else "Points withheld"
+        ),
+        para("Model result — " + result["ml"] + " · " + result["version"]),
+        Spacer(1, 9),
+        para("Warning indicators", 13, bold=True),
+    ]
     if not result["flags"]:
         story.append(para("No configured warnings matched."))
     for flag in result["flags"]:
-        # Exclude verbatim snippets that could contain contact or banking details.
-        label = flag["name"]
+        label = flag["name"] + " · " + flag["severity"] + " · " + flag["quality"]
+        if flag.get("page"):
+            label += " · Page " + str(flag["page"])
         if result["score"] is not None:
             label += f'   +{flag["points"]}'
-        story.append(KeepTogether([para(label, 11, "#4338CA", True),
-                                   para(flag["explanation"])]))
-    story.extend([para("Next steps", 13, bold=True),
-                  *[para(f"{i}. {action}") for i, action in enumerate(result["actions"], 1)],
-                  para(DISCLAIMER, 9, "#475569")])
+        story.append(KeepTogether([para(label, 11, "#4338CA", True), para(flag["explanation"])]))
+        if flag["sentence"]:
+            story.append(para(redact(flag["sentence"]), 9))
+        story.append(para(flag["action"], 9, "#334155"))
+    if result["positives"]:
+        story.append(para("Reassuring wording · verify independently", 12, "#116149", True))
+        story.extend(para(redact(s)) for s in result["positives"][:12])
+    story.append(
+        para(
+            "Limitations · OCR and language rules can miss context. Points are not probabilities. No registry or certificate validation.",
+            9,
+        )
+    )
+    story.extend(
+        [
+            para("Next steps", 13, bold=True),
+            *[para(f"{i}. {action}") for i, action in enumerate(result["actions"], 1)],
+            para(DISCLAIMER, 9, "#475569"),
+        ]
+    )
     doc.build(story, onFirstPage=page, onLaterPages=page)
     return buffer.getvalue()

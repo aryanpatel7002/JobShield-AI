@@ -24,7 +24,7 @@ def test_grounded_chat():
     high = predict(**SAMPLES["Suspicious"])
     low = predict(**SAMPLES["Fraud disclaimer"])
     vague = predict(**SAMPLES["Vague message"])
-    assert "High risk" in answer("Why?", high)
+    assert high["score"] == 100 and "Critical risk" in answer("Why?", high)
     assert "OTP" in answer("safe hai?", high, True)
     assert "Safety ki guarantee nahi" in answer("safe hai?", low, True)
     assert "Payment request" not in answer("Why?", low)
