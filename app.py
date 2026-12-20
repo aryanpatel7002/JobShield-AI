@@ -1,3 +1,5 @@
+"""Streamlit Community Cloud entry point for JobShield AI V4."""
+
 import streamlit as st
 
 from src.ui import setup, SAMPLES, LOCAL
