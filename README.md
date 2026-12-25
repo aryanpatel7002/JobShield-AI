@@ -1,75 +1,47 @@
-# JobShield AI V4
-**Scan Before You Apply.**
+# JobShield AI
 
-**[Open JobShield AI on Streamlit](https://jobshieldd-ai.streamlit.app/)** · [V4 changes, audit, validation and Docker setup](docs/V4.md).
+JobShield AI helps first-time applicants spot suspicious language in job ads, recruiter messages and offer letters. It highlights the wording behind each warning and suggests what to verify with the employer.
 
-Tap the sun or moon in the top-left corner to change appearance. Your choice stays active across pages for this session.
+[**Open the Streamlit demo**](https://jobshieldd-ai.streamlit.app/) · [Run locally](#windows-quick-start) · [Model evaluation](#results-from-the-supplied-training-run) · [Explore the notebook](notebooks/exploratory_analysis.ipynb)
 
-**Ask Shield** in English or Hinglish from the sidebar or a scan result. Try “Why this score?” or “Ye job safe hai?” The rule-based chat explains the current findings and missing details, with no external chatbot API. It keeps up to ten exchanges in the session. Clear the conversation anytime. Use the scanner for new offers. Shield cannot authenticate employers.
-
-Try a sample offer on **Scan Job**. The public demo processes uploads on Streamlit Community Cloud with persistent history disabled. Use synthetic examples and keep personal documents private.
-
-JobShield AI helps students and first-time applicants review job postings and offer letters in photos, PDFs, text and Word documents. It combines a linear SVM with language rules for recruitment fees, credential requests and paid online tasks. Every result includes practical verification steps.
-
-**[Try the examples](#quick-demo) · [Evaluation](#results-from-the-supplied-training-run) · [Project report](docs/PROJECT_REPORT.md) · [Viva questions](docs/VIVA_QUESTIONS.md) · [Cross-questions](docs/CROSS_QUESTIONS.md)**
-
-| Historical classifier evaluation | Application checks |
-| --- | --- |
-| 3,172 held-out postings · 80.92% precision · 72.60% recall · 76.53% fraud F1 | 52 synthetic Indian recruitment scenarios · 357 tests with the dataset, demonstration PDF and OCR data present |
-
-The classifier missed 40 of 146 fraud-labeled postings. A low score cannot establish that an employer is genuine.
-
-## V4 document review
-
-Choose **Scan Message** for a pasted conversation or email. Upload an offer to inspect editable fields and a monthly and annual pay table. The result separates employer evidence from payment demands. Settings & Privacy includes session controls and fraud awareness. Search and compare local scans by risk band and review optional feedback privately.
-
-## Earlier offer review upgrade
-
-Read the [change guide and before-and-after results](docs/OFFER_REVIEW.md) and [example configuration](.env.example). The original fee denial now receives zero payment points. The clause checks distinguish later demands, salary statements, refunds and selected anti-fraud warnings. Across 72 synthetic payment cases the previous rules made 17 errors and the revised rules made zero. These tests measure specific examples only.
-
-- Correct extracted company, candidate, pay, dates, role and contact fields before scanning. Check the editable preview and page references.
-- Expand evidence highlights, payment details, offline employer checks and document analysis. Compare pay components and dates, inspect PDF metadata and see signature limitations.
-- Download a numbered report with evidence, redaction, scan ID and next steps. Check for personal details before sharing.
-- In private local mode, search and compare scans, save feedback and optionally retain redacted PDF reports for download.
+**Use synthetic examples on the public demo.** The server processes uploads. Keep personal documents on your own machine. A low score cannot confirm that an offer is genuine.
 
 ## Quick demo
 
-After [setup](#windows-quick-start), open **Scan Job**, choose a synthetic example, select **Load Sample**, then **Analyze Job**.
+Can the scanner tell a payment request from a warning about fees? Open **Scan Job**, choose a sample under **Synthetic demonstration**, then select **Load Sample** and **Analyze Job**. Compare these [built-in examples](src/ui.py).
 
-| Example | What to look for |
-| --- | --- |
-| Refundable verification | A payment request can trigger a warning even when the offer promises a refund. |
-| Fraud disclaimer | A warning against paying a registration fee should not count as a demand. |
-| Vague message | The scanner asks for missing details and withholds a score. |
+| Sample | Excerpt | What to check |
+| --- | --- | --- |
+| Refundable verification | “complete a refundable verification of Rs. 1,499” | The promise of a refund still leaves the applicant paying upfront. Look for the payment warning. |
+| Fraud disclaimer | “We never ask you to pay a registration fee or share your OTP.” | The employer denies asking for money or credentials. Neither phrase should trigger a demand warning. |
+| Vague message | “We have a part-time opportunity. Reply if interested.” | The scanner should ask for more information and withhold the score. |
 
-Explore the [executed notebook](notebooks/exploratory_analysis.ipynb), [English and Hinglish code guide](docs/CODE_EXPLANATION.md) and [scenario results](docs/INDIAN_OFFER_TESTS.md).
+Try **Ask Shield** after a scan. Ask “Why this score?” or “Ye job safe hai?” The rule-based assistant explains the current findings in English or Hinglish without an external chatbot API.
 
-## What you can do
+## How it works
 
-- Analyze a pasted job or internship with optional title, company, recruiter email, salary, location, experience and employment type.
-- Upload a JPG, JPEG, PNG, PDF, TXT, DOCX or DOC up to 20 MB. Review and edit the extracted text before scanning.
-- Compare the classifier decision, signed word contributions, matched warnings and a combined 0–100 point gauge. Export a PDF summary.
-- Choose a synthetic example from Scan Job. Use the Indian challenge set for rule regression tests only.
-- Opt in to local summaries, explore filtered Plotly trends, export CSV and delete individual or all records.
-- Review model comparisons, confusion matrix and precision-recall curve. An absent or mismatched model activates Rule-Based Demo Mode.
+1. **Review the input.** Paste a posting or conversation, or upload a document. Correct extracted text and check salary figures before analysis.
+2. **Inspect the evidence.** A TF-IDF linear SVM identifies patterns in English job ads. Separate rules check context such as who pays a fee, whether a request is denied and whether a recruiter asks for credentials. Selected rules also cover Hindi and Hinglish.
+3. **Decide what to verify.** Review highlighted phrases, missing details and the checklist. Export a PDF or compare previous scans if you enabled local history.
 
-## Windows quick start
+**Risk points are a heuristic.** A payment demand adds 65 points, a credential request adds 75 and a suspicious model result can add 30. The total is capped at 100. A score of 65 does not mean a 65% chance of fraud.
 
-Clone this repository or extract the ZIP. Open PowerShell in the directory containing app.py. Install 64-bit Python 3.11 first. Training needs CPU and RAM but no GPU, credentials, paid services or API key.
+<details>
+<summary>Scoring, unscored results and model explanations</summary>
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m src.setup_ocr
-python -m pytest -q
-$env:JOBSHIELD_LOCAL = "1"
-python -m streamlit run app.py --server.address localhost
-```
+- **Insufficient information** appears without points if specific duties are unclear or both role and employer are missing, unless a substantial warning takes priority. Recognition uses English duty terms and a minimum of eight words for duties. Explicit demands can be much shorter.
+- **Review** appears without points if only the model raises concern and there is no rule worth 30 or more. Check the duties independently. Routine payroll or stipend language can affect a classifier.
+- **Low** means no major warnings were detected. It never authenticates the offer. Unscored outcomes stay out of averages.
+- Payment, credentials, online task offers, Hindi and Hinglish wording and employer-paid costs have targeted checks. Rule coverage remains incomplete.
 
-Open the local URL printed by Streamlit. Stop with Ctrl+C. After installation, double-click **run_app.bat** for the same private launch. If PowerShell blocks activation, substitute **.\.venv\Scripts\python.exe** for **python** in each subsequent command. For a session without persistent history, omit the environment flag in a fresh shell and run **python -m streamlit run app.py**.
+Each signal category counts once. Missing employer information contributes zero. The dashboard, chatbot and reports use Low 0–20, Mild 21–40, Suspicious 41–60, High 61–80 and Critical 81–100. Existing history groups retain Low 0–29, Medium 30–59 and High 60–100 for compatibility. The rules and thresholds in [config.py](src/config.py) are heuristics. Neither margin nor points are fraud probabilities.
 
-## Uploading an offer
+The classifier uses title, company profile, description, requirements and benefits when present. At scan time the title and description are available, and other form details provide rule context. Positive TF-IDF × coefficient terms push toward the fraud class. The intercept and remaining terms also matter. Lower thresholds can recover missed cases and increase false positives.
+
+</details>
+
+<details>
+<summary>Upload formats, OCR and document limits</summary>
 
 Choose **Upload Offer Letter**, select one file, correct any extraction errors and click **Analyze Job**. Title and employer fields are optional. The scanner evaluates the editable text. It cannot authenticate a logo, signature or stamp.
 
@@ -81,9 +53,72 @@ Choose **Upload Offer Letter**, select one file, correct any extraction errors a
 
 The optional local OCR setup downloads and verifies English and Hindi [Tesseract fast language data](https://github.com/tesseract-ocr/tessdata_fast). The classifier is English-first. Legacy DOC support needs Antiword on PATH. If unavailable, save as DOCX. Community Cloud installs the language data and Antiword via packages.txt. No document is sent to an external OCR service. A legacy DOC uses a temporary file during conversion, removed when processing ends.
 
-## Dataset and reproducible training
+</details>
 
-The included verified model runs without the raw data. The CSV is excluded from Git and the ZIP. Source: [Shivam Bansal, Real or Fake? Fake Job Posting Prediction](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction). Respect the dataset terms. Use a clean copy of the original data.
+## Results from the supplied training run
+
+The **linear SVM** flagged **106 of 146** fraud-labeled postings in the held-out set. It missed 40 and raised 25 false alarms. These figures measure the classifier alone. The combined score, OCR and chat are outside this evaluation.
+
+| Actual label | Flagged | Unflagged | Total |
+| --- | ---: | ---: | ---: |
+| Fraud | 106 | 40 | 146 |
+| Legitimate | 25 | 3,001 | 3,026 |
+| **Total** | **131** | **3,041** | **3,172** |
+
+**Precision 80.92% · Recall 72.60% · Fraud F1 76.53%**
+
+Only 4.60% of test postings carried a fraud label. Predicting every posting as legitimate would achieve 95.40% accuracy while missing every fraud case. Fraud F1 captures the trade-off between precision and recall.
+
+[Saved metrics and curves](models/metrics.json) · [Training code](src/train_model.py) · [V4 evaluation](docs/V4.md#evaluation)
+
+<details>
+<summary>Data splits, leakage controls and model comparison</summary>
+
+17,880 raw rows include 866 fraud labels. Cleaning retained 15,870 postings in 12,239 groups. Similarity uses Jaccard overlap of at least 0.80 on normalized description word sets. Connected groups stay together across stratified partitions. Split sizes were 9,556 train, 3,142 validation and 3,172 test. Grouping reduces leakage but cannot exclude all paraphrases or employer overlap.
+
+| Classifier | Validation fraud F1 |
+| --- | ---: |
+| Majority baseline | 0.000 |
+| Logistic regression | 0.685 |
+| Multinomial Naive Bayes | 0.533 |
+| Linear SVM | 0.745 |
+
+The selected SVM margin threshold was −0.26137. Held-out accuracy was 97.95%, average precision was 81.96% and ROC-AUC was 96.50%.
+
+</details>
+
+**Rule checks.** The [52 Indian recruitment scenarios](docs/INDIAN_OFFER_TESTS.md) test specific behaviors with synthetic messages. The [payment rule comparison](docs/OFFER_REVIEW.md) covers fee denials, refunds and later demands. Neither set estimates performance on live scams.
+
+## Windows quick start
+
+Install 64-bit **Python 3.11** and Git. The bundled model lets you scan text without downloading the training dataset, setting up OCR or providing an API key. If you extracted the ZIP, open PowerShell beside `app.py` and skip the first two commands.
+
+```powershell
+git clone https://github.com/aryanpatel7002/JobShield-AI.git
+cd JobShield-AI
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
+```
+
+Open the local URL printed by Streamlit. Look for **Model online** on the home page. If the model is missing or mismatched, the app falls back to **Rule-Based Demo Mode**. Stop the server with Ctrl+C.
+
+- **Photos and scanned PDFs** require OCR. Run `.\.venv\Scripts\python.exe -m src.setup_ocr` before restarting.
+- **Local history** is optional. Set `$env:JOBSHIELD_LOCAL = "1"` before launch or use `run_app.bat`. Leave it unset on shared hosts.
+- **Docker** instructions are in the [container guide](docs/V4.md#local-container).
+
+## Development and testing
+
+Run `.\.venv\Scripts\python.exe -m pytest -q` from the repository root. The [V4 test guide](docs/V4.md#reproduction-on-windows) describes optional fixtures, browser checks and signature tests. The reported 357-test run included the CSV, OCR packs and a demonstration PDF.
+
+For a rule change, add a synthetic example and a counterexample that uses similar wording. For example, pair a request to pay a courier with a statement that the employer covers delivery. Include expected warnings and test results in the pull request. Keep real applicant data out of fixtures.
+
+<details>
+<summary>Dataset and reproducible training</summary>
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` or replace `python` below with `.\.venv\Scripts\python.exe`.
+
+The included verified model runs without the raw data. The CSV is excluded from Git and the ZIP. The data comes from [Shivam Bansal, Real or Fake? Fake Job Posting Prediction](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction). Respect the dataset terms. Use a clean copy of the original data.
 
 ```powershell
 python -m src.prepare_data --download
@@ -94,7 +129,10 @@ python -m notebook notebooks/exploratory_analysis.ipynb
 
 If the public endpoint fails, download the ZIP manually from Kaggle, sign in if prompted and extract **fake_job_postings.csv** into **data/raw/**. Run **python -m src.prepare_data** to validate it. Training detects this file automatically. The preparation command checks the schema, IDs, binary labels and description availability. Training excludes blank descriptions, contradictory identical texts and repeats. Retraining overwrites the classifier, metrics and source hash manifest. Restart Streamlit afterward.
 
-## Architecture
+</details>
+
+<details>
+<summary>Architecture and repository map</summary>
 
 ```mermaid
 flowchart TD
@@ -117,7 +155,7 @@ flowchart TD
 
 | Location | Contents |
 | --- | --- |
-| app.py, pages/, assets/, .streamlit/ | Home, seven pages, CSS and theme |
+| app.py, pages/, assets/, .streamlit/ | Home, application pages, CSS and theme |
 | src/ | Configuration, preparation, training, inference, explanations, rules, UI, database and PDFs |
 | data/raw/, data/processed/, data/samples/ | Local CSV, optional intermediates, synthetic demos and challenges |
 | notebooks/ | Jupyter exploration with pandas, NumPy, Matplotlib and Seaborn |
@@ -125,35 +163,7 @@ flowchart TD
 | database/ | Local SQLite file created automatically |
 | tests/, docs/ | Pytest cases, project report, viva and bilingual code guide |
 
-## Results from the supplied training run
-
-17,880 raw rows include 866 fraud labels. Cleaning retained 15,870 postings in 12,239 groups. Similarity uses Jaccard overlap of at least 0.80 on normalized description word sets. Connected groups stay together across stratified partitions. Split sizes were 9,556 train, 3,142 validation and 3,172 test. Grouping reduces leakage but cannot exclude all paraphrases or employer overlap.
-
-| Classifier | Validation fraud F1 |
-| --- | ---: |
-| Majority baseline | 0.000 |
-| Logistic regression | 0.685 |
-| Multinomial Naive Bayes | 0.533 |
-| Linear SVM | 0.745 |
-
-**Linear SVM** won at margin −0.26137. Held-out accuracy 97.95%, precision 80.92%, recall 72.60%, fraud F1 76.53%, average precision 81.96%, ROC-AUC 96.50%. Of 146 fraudulent examples, 106 were detected and 40 missed. Of 3,026 legitimate examples, 25 triggered false alarms. These results apply to the classifier only. See [metrics.json](models/metrics.json) for curves and full precision.
-
-## Applicant guidance
-
-The sidebar groups pages into Main, My activity and Information. Choose **Scan Job** to load a sample message or **Upload Offer Letter** for images, PDFs, text or Word files. The result starts with a plain-language verdict and a checklist tailored to the offer. The report includes the same next steps.
-
-- **Insufficient information** appears without points if specific duties are unclear or both role and employer are missing, unless a substantial warning takes priority. Recognition uses English duty terms and a minimum of eight words for duties. Explicit demands can be much shorter.
-- **Review** appears without points if only the model raises concern and there is no rule worth 30 or more. Check the duties independently. Routine payroll or stipend language can affect a classifier.
-- **Low** means no major warnings were detected. It never authenticates the offer. Unscored outcomes stay out of averages.
-- Payment, credentials, online task offers, Hindi and Hinglish wording and employer-paid costs have targeted checks. Rule coverage remains incomplete.
-
-See [the 52-scenario comparison](docs/INDIAN_OFFER_TESTS.md). Examples are synthetic behavioral tests. The underlying SVM and its historical metrics are unchanged.
-
-## How to interpret an assessment
-
-Each signal category counts once. Payment demands contribute 65 points and credential requests 75. A suspicious model result contributes 30 when scoring is appropriate. Missing employer information contributes zero. Scores stop at 100. The dashboard, chatbot and reports use Low 0–20, Mild 21–40, Suspicious 41–60, High 61–80 and Critical 81–100. Existing history groups retain Low 0–29, Medium 30–59 and High 60–100 for compatibility. The rules and thresholds in [config.py](src/config.py) are heuristics. Neither margin nor points are fraud probabilities.
-
-The classifier uses title, company profile, description, requirements and benefits when present. At scan time the title and description are available, and other form details provide rule context. Positive TF-IDF × coefficient terms push toward the fraud class. The intercept and remaining terms also matter. Lower thresholds can recover missed cases and increase false positives.
+</details>
 
 ## Privacy and responsible use
 
@@ -161,17 +171,23 @@ JobShield AI provides an automated risk assessment based on submitted informatio
 
 The app compares domains offline. Optional registry snapshots and local certificate trust roots are documented in the V4 guide. Neither establishes domain ownership or authorization to issue an offer. Historical English ads may poorly represent current Indian scams, offer letters and multilingual messages. Negations, quotes and formatting can confuse rules. Earnings checks use phrase patterns rather than market data. OCR may misread numbers or skip text. Use trusted files. Uploaded content is processed on the app host. Avoid entering secrets. The local summary contains UTC time, source, warning names, score, category and model details. Feedback and optional redacted reports are stored separately. The app never saves the original upload to history. Local mode is for one trusted user. Anyone with access to that instance can view its history.
 
-## GitHub and Community Cloud
+<details>
+<summary>Deployment and model integrity</summary>
 
 Keep the trusted model, metrics and src/trusted.json together. The hash check detects accidental replacement but cannot protect against malicious edits to the trusted source itself. Never deserialize arbitrary Joblib files.
 
 On [Streamlit Community Cloud](https://share.streamlit.io), connect GitHub, choose Create app, select the repository and main branch, and set app.py as entry point. In Advanced settings select Python 3.11 if offered, then deploy. **Leave JOBSHIELD_LOCAL unset** so persistent history and analytics are disabled. Hosted documents are processed on the remote server. Use synthetic examples for public demos. [Deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
-## Future scope
+</details>
 
-Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expanded OCR languages, FastAPI, live registry integrations, drift monitoring and consent-based feedback for retraining.
+## Project documentation
 
-## Verification record
+- [V4 release notes](docs/V4.md) and [example configuration](.env.example)
+- [Project report](docs/PROJECT_REPORT.md) and [English and Hinglish code walkthrough](docs/CODE_EXPLANATION.md)
+- [Viva questions](docs/VIVA_QUESTIONS.md) and [interview follow-ups](docs/CROSS_QUESTIONS.md)
+
+<details>
+<summary>Earlier verification record and Windows test troubleshooting</summary>
 
 The bundled classifier was fitted on Windows under Python 3.13 with scikit-learn 1.7.2. On Python 3.11.9 the saved pipeline reproduced every reported held-out metric and confusion matrix. Python 3.11 ran all 14 notebook cells and passed the original 231 tests with the local CSV and OCR data present. Streamlit AppTest exercised the home page, seven subpages, sample scan, opt-in history and reruns. The local server started. Tests include extraction from synthetic photos, mixed scanned PDFs, DOCX tables and a PDF above the original 5 MB limit.
 
@@ -182,3 +198,12 @@ python -m pytest -q --basetemp=".pytest_cache/run-$(New-Guid)"
 ```
 
 Create the parent .pytest_cache folder first if necessary. Without the raw CSV, the schema test skips automatically.
+
+</details>
+
+<details>
+<summary>Future scope</summary>
+
+Chrome extension, multilingual Hindi and Hinglish NLP, BERT comparisons, expanded OCR languages, FastAPI, live registry integrations, drift monitoring and consent-based feedback for retraining.
+
+</details>
